@@ -1,7 +1,8 @@
 /**
  * 主题样式
  *
- * 配色方向：普鲁士蓝（Prussian Blue）。
+ * Fork palette: ObsidianUI (neutral greys, true-black dark theme, near-white primary).
+ * 原配色方向：普鲁士蓝（Prussian Blue）。
  * - 浅色：骨白羊皮纸 + 普鲁士蓝墨水；纯白主题保持纯白表面，只共享强调色与语义色。
  * - 深色：墨色底 + 深普鲁士蓝填充；文字/描边用提亮一档的普鲁士蓝，保证可读。
  * - 强调色只用于「主操作」与「你在这里」（主按钮、选中、焦点、链接），不做装饰。
@@ -17,38 +18,38 @@
 // 浅色主题（默认）：骨白羊皮纸
 :root {
   // 表面层级：侧栏 < 页面 < 卡片 < 浮层，逐层变亮
-  --bg-secondary: #efece5; // 页面背景（纸面）
-  --bg-primary: #fbfaf6; // 容器/卡片背景
-  --bg-tertiary: #e9e6de; // hover/次级背景
-  --bg-hover: #e3dfd6;
-  --bg-quinary: #f5f3ee;
+  --bg-secondary: #fafafa; // 页面背景（纸面）
+  --bg-primary: #ffffff; // 容器/卡片背景
+  --bg-tertiary: #f4f4f5; // hover/次级背景
+  --bg-hover: #ececee;
+  --bg-quinary: #f7f7f8;
   --bg-error-light: rgba(196, 58, 44, 0.08);
-  --sidebar-bg: #e8e5dd;
+  --sidebar-bg: #f4f4f5;
   --floating-surface: #ffffff;
-  --floating-shadow: 0 12px 28px rgb(22 22 26 / 0.12);
+  --floating-shadow: 0 12px 28px rgb(10 10 10 / 0.1);
 
-  --text-primary: #16161a;
-  --text-secondary: #4d4c52;
-  --text-tertiary: #6a6970;
-  --text-quaternary: #a09ea4; // 仅装饰/禁用，不承载必读信息
+  --text-primary: #0a0a0a;
+  --text-secondary: #3f3f46;
+  --text-tertiary: #63636b;
+  --text-quaternary: #a1a1aa; // 仅装饰/禁用，不承载必读信息
   --text-muted: var(--text-tertiary);
 
-  --border-color: #e0dcd2; // 边框/分割线
+  --border-color: #e7e7ea; // 边框/分割线
   --border-secondary: var(--border-color);
-  --border-primary: #cdc8bc;
-  --border-hover: #bdb7aa;
+  --border-primary: #d8d8dc;
+  --border-hover: #c4c4c9;
 
-  --primary-color: #0e3f66; // 普鲁士蓝
-  --primary-hover: #15507f;
-  --primary-active: #0a3051;
+  --primary-color: #18181b; // 普鲁士蓝
+  --primary-hover: #27272a;
+  --primary-active: #000000;
   --primary-solid: var(--primary-color);
   --primary-solid-hover: var(--primary-hover);
-  --primary-contrast: #ffffff;
+  --primary-contrast: #fafafa;
 
-  --success-color: #1b7d52;
+  --success-color: #16803f;
   --quota-medium-color: #e0aa14;
   --warning-color: #b45309;
-  --error-color: #c43a2c;
+  --error-color: #c8312b;
   --danger-color: var(--error-color);
   --info-color: var(--primary-color);
 
@@ -67,10 +68,10 @@
   --count-badge-bg: color-mix(in srgb, var(--primary-color) 10%, transparent);
   --count-badge-text: var(--primary-color);
 
-  --shadow: 0 1px 2px 0 rgb(22 22 26 / 0.05);
-  --shadow-lg: 0 10px 20px -4px rgb(22 22 26 / 0.1);
+  --shadow: 0 1px 2px 0 rgb(10 10 10 / 0.04);
+  --shadow-lg: 0 10px 20px -4px rgb(10 10 10 / 0.08);
 
-  --radius-md: 8px;
+  --radius-md: 10px;
 
   // Workbench tokens (Home parity)
   --primary-8: color-mix(in srgb, var(--primary-color) 8%, transparent);
@@ -102,6 +103,10 @@
 
   // 动效词汇表：内置 ease 太弱，交互反馈统一用强减速曲线。
   // 按压 160ms / 悬停 200ms，UI 动效不超过 300ms。
+  // Type: Geist, as in ObsidianUI. Exposed for the Tailwind layer (obsidian.css).
+  --font-ui: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-code: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-press: 160ms;
   --dur-hover: 200ms;
@@ -119,28 +124,28 @@
   --floating-surface: #ffffff;
   --floating-shadow: 0 12px 28px rgb(22 22 26 / 0.1);
 
-  --text-primary: #16161a;
-  --text-secondary: #4d4c52;
-  --text-tertiary: #6a6970;
-  --text-quaternary: #a09ea4;
+  --text-primary: #0a0a0a;
+  --text-secondary: #3f3f46;
+  --text-tertiary: #63636b;
+  --text-quaternary: #a1a1aa;
   --text-muted: var(--text-tertiary);
 
-  --border-color: #e6e6e6;
+  --border-color: #ececee;
   --border-secondary: var(--border-color);
-  --border-primary: #d9d9d9;
-  --border-hover: #c6c6c6;
+  --border-primary: #dcdce0;
+  --border-hover: #c4c4c9;
 
-  --primary-color: #0e3f66;
-  --primary-hover: #15507f;
-  --primary-active: #0a3051;
+  --primary-color: #18181b;
+  --primary-hover: #27272a;
+  --primary-active: #000000;
   --primary-solid: var(--primary-color);
   --primary-solid-hover: var(--primary-hover);
-  --primary-contrast: #ffffff;
+  --primary-contrast: #fafafa;
 
-  --success-color: #1b7d52;
+  --success-color: #16803f;
   --quota-medium-color: #e0aa14;
   --warning-color: #b45309;
-  --error-color: #c43a2c;
+  --error-color: #c8312b;
   --danger-color: var(--error-color);
   --info-color: var(--primary-color);
 
@@ -162,7 +167,7 @@
   --shadow: 0 1px 2px 0 rgb(22 22 26 / 0.06);
   --shadow-lg: 0 10px 20px -4px rgb(22 22 26 / 0.1);
 
-  --radius-md: 8px;
+  --radius-md: 10px;
 
   // Workbench tokens (Home parity)
   --primary-8: color-mix(in srgb, var(--primary-color) 8%, transparent);
@@ -182,39 +187,39 @@
 
 // 深色主题：墨色底 + 深普鲁士蓝
 [data-theme='dark'] {
-  --bg-secondary: #151412; // 页面背景
-  --bg-primary: #16171b; // 容器/卡片背景
-  --bg-tertiary: #1f2025; // hover/次级背景
-  --bg-hover: #26272e;
-  --bg-quinary: #121317;
+  --bg-secondary: #000000; // 页面背景
+  --bg-primary: #0a0a0a; // 容器/卡片背景
+  --bg-tertiary: #141414; // hover/次级背景
+  --bg-hover: #1c1c1c;
+  --bg-quinary: #050505;
   --bg-error-light: rgba(238, 106, 88, 0.14);
-  --sidebar-bg: #0a0b0d;
-  --floating-surface: #1f2026;
-  --floating-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  --sidebar-bg: #000000;
+  --floating-surface: #0f0f0f;
+  --floating-shadow: 0 16px 40px rgb(0 0 0 / 0.7);
 
-  --text-primary: #eeeef2;
-  --text-secondary: #adaeb8;
-  --text-tertiary: #858794;
-  --text-quaternary: #565865;
+  --text-primary: #fafafa;
+  --text-secondary: #b4b4b8;
+  --text-tertiary: #8b8b91;
+  --text-quaternary: #4f4f55;
   --text-muted: var(--text-tertiary);
 
-  --border-color: #2a2b32;
+  --border-color: #1a1a1a;
   --border-secondary: var(--border-color);
-  --border-primary: #383a44;
-  --border-hover: #4a4d59;
+  --border-primary: #262626;
+  --border-hover: #3a3a3a;
 
   // 文字/描边用提亮的普鲁士蓝；填充仍是深普鲁士蓝 + 白字
-  --primary-color: #5fa8de;
-  --primary-hover: #7bbbe8;
-  --primary-active: #9ccbee;
-  --primary-solid: #1d5f8f;
-  --primary-solid-hover: #246ea4;
-  --primary-contrast: #f1f7fc;
+  --primary-color: #ededed;
+  --primary-hover: #ffffff;
+  --primary-active: #ffffff;
+  --primary-solid: #fafafa;
+  --primary-solid-hover: #ffffff;
+  --primary-contrast: #0a0a0a;
 
-  --success-color: #3fb67f;
+  --success-color: #3ec27a;
   --quota-medium-color: #ffd862;
-  --warning-color: #eda93a;
-  --error-color: #ee6a58;
+  --warning-color: #e9b04a;
+  --error-color: #ef6a5a;
   --danger-color: var(--error-color);
   --info-color: var(--primary-color);
 
@@ -233,10 +238,10 @@
   --count-badge-bg: color-mix(in srgb, var(--primary-color) 18%, transparent);
   --count-badge-text: var(--primary-active);
 
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35);
-  --shadow-lg: 0 10px 20px -4px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 0 0 rgb(255 255 255 / 0.03);
+  --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.75);
 
-  --radius-md: 8px;
+  --radius-md: 10px;
 
   // Workbench tokens (Home parity, deeper amber for dark)
   --primary-8: color-mix(in srgb, var(--primary-color) 8%, transparent);
@@ -253,7 +258,7 @@
   --muted-foreground: var(--text-secondary);
   --accent-bg: var(--bg-tertiary);
 
-  --glass-border: color-mix(in srgb, var(--border-color) 55%, transparent);
+  --glass-border: color-mix(in srgb, var(--border-color) 80%, transparent);
 
   // 深色卡面上 #10b981 亮度超出 OKLCH 0.48–0.67 区间，且与失败色的色盲分离度不足，
   // 因此深色单独降一档。三套主题均已通过对比度/色盲/亮度校验。

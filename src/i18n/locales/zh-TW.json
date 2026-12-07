@@ -67,8 +67,8 @@
     "unsaved_changes_message": "你有未儲存的變更，離開後將遺失這些變更。確定要離開嗎？"
   },
   "title": {
-    "login": "CLI Proxy API Management Center",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLI Proxy API",
@@ -120,7 +120,8 @@
     "plugins": "插件",
     "config_management": "設定面板",
     "logs": "記錄",
-    "system_info": "系統資訊"
+    "system_info": "系統資訊",
+    "overview": "總覽"
   },
   "nav_groups": {
     "operate": "運行",
@@ -140,7 +141,8 @@
     "plugins": "安裝、更新與設定",
     "logs": "請求追蹤與排查",
     "config_management": "閘道基礎設定",
-    "system_info": "運行與診斷資訊"
+    "system_info": "運行與診斷資訊",
+    "overview": "帳號一覽"
   },
   "dashboard": {
     "hero_verdict_good": "運行平穩",
@@ -2606,5 +2608,52 @@
     "remove_pattern": "刪除第 {{row}} 列正規規則",
     "move_up": "上移第 {{row}} 列正規規則",
     "move_down": "下移第 {{row}} 列正規規則"
+  },
+  "overview": {
+    "title_ready": "你的智慧體可以執行。",
+    "title_partial": "{{providers}} 已無餘量。",
+    "title_blocked": "所有帳號的額度都已用完。",
+    "title_checking": "正在檢查帳號…",
+    "title_empty": "尚未連接任何帳號。",
+    "sub_ready": "有餘量的帳號：{{usable}} / {{enabled}}。",
+    "sub_partial_time": "{{time}} 後恢復。其他供應商仍在處理請求。",
+    "sub_partial": "其他供應商仍在處理請求。",
+    "sub_blocked_time": "最早的帳號將在 {{time}} 後恢復。",
+    "sub_blocked": "未回報重置時間。請在認證檔案中逐一檢查帳號。",
+    "sub_empty": "新增 Claude、Codex 或 Gemini 帳號後，智慧體即可開始使用。",
+    "refreshing": "正在重新整理",
+    "add_account": "新增帳號",
+    "providers_label": "供應商",
+    "provider_ready": "{{usable}} / {{enabled}} 可用",
+    "col_account": "帳號",
+    "col_requests": "近期請求",
+    "window_session": "工作階段",
+    "window_weekly": "每週",
+    "used_percent": "已用 {{value}}%",
+    "resets_in": "{{time}} 後重置",
+    "no_window": "未回報",
+    "meter_value": "已用 {{used}}%，{{time}} 後重置",
+    "meter_value_no_reset": "已用 {{used}}%",
+    "state_ready": "可用",
+    "state_low": "餘量不足",
+    "state_out": "已用完",
+    "state_out_until": "已用完，{{time}} 後恢復",
+    "state_cooling": "冷卻中",
+    "state_cooling_until": "冷卻中，剩餘 {{time}}",
+    "state_signin": "需要重新登入",
+    "state_error": "無法使用",
+    "state_checking": "正在查詢額度",
+    "state_untracked": "未回報額度",
+    "state_disabled": "已停用",
+    "action_clear_cooldown": "清除冷卻",
+    "action_sign_in": "登入",
+    "action_details": "詳細資料",
+    "cooldown_cleared": "已清除 {{name}} 的冷卻。",
+    "cooldown_failed": "無法清除 {{name}} 的冷卻：{{message}}",
+    "activity_label": "最近 {{time}} 的請求",
+    "activity_slot": "{{start}} 至 {{end}}：成功 {{success}}，失敗 {{failed}}",
+    "activity_slot_idle": "{{start}} 至 {{end}}：無請求",
+    "load_failed": "無法載入帳號：{{message}}",
+    "retry": "重試"
   }
 }

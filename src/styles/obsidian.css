@@ -1,0 +1,134 @@
+/*
+ * ObsidianUI layer (https://github.com/Atharvsinh-codez/ObsidianUI, MIT).
+ *
+ * Tailwind is added beside the panel's SCSS, not in place of it:
+ * - No Preflight. reset.scss already owns the base styles.
+ * - Utilities are imported WITHOUT a cascade layer. The panel's SCSS is unlayered
+ *   (reset.scss zeroes margin and padding on `*`), and unlayered rules beat every
+ *   layered rule, so layered utilities such as `p-4` would silently lose.
+ * - The shadcn token names ObsidianUI components use (background, card, border, ...)
+ *   resolve to the panel's own theme variables, so one theme switch drives both.
+ */
+
+@import 'tailwindcss/theme.css' layer(theme);
+/* source(none): only the folders below are scanned. Upstream markup uses plain class
+ * names such as `visible`, `hidden` and `table`; scanning it would emit utilities that
+ * restyle those elements. */
+@import 'tailwindcss/utilities.css' source(none);
+
+@import 'tw-animate-css';
+
+@source '../components/obsidian';
+@source '../features/overview';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --color-background: var(--bg-secondary);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-primary);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--floating-surface);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--primary-solid);
+  --color-primary-foreground: var(--primary-contrast);
+  --color-secondary: var(--bg-tertiary);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-tertiary);
+  --color-muted-foreground: var(--text-tertiary);
+  --color-accent: var(--bg-hover);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--error-color);
+  --color-border: var(--border-color);
+  --color-input: var(--border-primary);
+  --color-ring: var(--text-tertiary);
+
+  --color-status-up: var(--obsidian-status-up);
+  --color-status-degraded: var(--obsidian-status-degraded);
+  --color-status-down: var(--obsidian-status-down);
+  --color-status-empty: var(--obsidian-status-empty);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}
+
+/* The one piece of Preflight ObsidianUI depends on: `border` utilities set a width and
+ * expect the style to already be solid. Scoped to ObsidianUI elements (they all carry
+ * data-slot) and the overview root, so upstream inputs and buttons keep their borders. */
+@layer base {
+  :where([data-slot], [data-obsidian], [data-obsidian] *),
+  :where([data-slot], [data-obsidian], [data-obsidian] *)::before,
+  :where([data-slot], [data-obsidian], [data-obsidian] *)::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border-color);
+  }
+
+  /* Without Preflight, buttons keep the browser's own fill and padding. */
+  :where(button[data-slot], [data-obsidian] button) {
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/* ObsidianUI's status colours, shared by every bar, meter and dot. */
+:root {
+  --obsidian-status-up: oklch(0.62 0.15 152);
+  --obsidian-status-degraded: oklch(0.72 0.15 70);
+  --obsidian-status-down: oklch(0.58 0.21 25);
+  --obsidian-status-empty: color-mix(in oklab, var(--text-primary) 8%, transparent);
+}
+
+[data-theme='dark'] {
+  --obsidian-status-up: oklch(0.72 0.15 152);
+  --obsidian-status-degraded: oklch(0.82 0.14 80);
+  --obsidian-status-down: oklch(0.66 0.2 25);
+  --obsidian-status-empty: color-mix(in oklab, var(--text-primary) 11%, transparent);
+}
+
+.obsidian-pulse {
+  animation: obsidian-pulse 1.6s ease-in-out infinite;
+}
+
+.obsidian-ping {
+  animation: obsidian-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes obsidian-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes obsidian-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obsidian-pulse,
+  .obsidian-ping {
+    animation: none;
+  }
+}

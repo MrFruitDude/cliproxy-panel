@@ -67,8 +67,8 @@
     "unsaved_changes_message": "你有未保存的更改，离开后将丢失这些更改。确定要离开吗？"
   },
   "title": {
-    "login": "CLI Proxy API Management Center",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLI Proxy API",
@@ -120,7 +120,8 @@
     "plugins": "插件",
     "config_management": "配置面板",
     "logs": "日志",
-    "system_info": "系统信息"
+    "system_info": "系统信息",
+    "overview": "总览"
   },
   "nav_groups": {
     "operate": "运行",
@@ -140,7 +141,8 @@
     "plugins": "安装、更新与配置",
     "logs": "请求追踪与排查",
     "config_management": "网关基础配置",
-    "system_info": "运行与诊断信息"
+    "system_info": "运行与诊断信息",
+    "overview": "账号一览"
   },
   "dashboard": {
     "hero_verdict_good": "运行平稳",
@@ -2606,5 +2608,52 @@
     "remove_pattern": "删除第 {{row}} 行正则规则",
     "move_up": "上移第 {{row}} 行正则规则",
     "move_down": "下移第 {{row}} 行正则规则"
+  },
+  "overview": {
+    "title_ready": "你的智能体可以运行。",
+    "title_partial": "{{providers}} 已无余量。",
+    "title_blocked": "所有账号的额度都已用完。",
+    "title_checking": "正在检查账号…",
+    "title_empty": "尚未连接任何账号。",
+    "sub_ready": "有余量的账号：{{usable}} / {{enabled}}。",
+    "sub_partial_time": "{{time}} 后恢复。其他提供商仍在处理请求。",
+    "sub_partial": "其他提供商仍在处理请求。",
+    "sub_blocked_time": "最早的账号将在 {{time}} 后恢复。",
+    "sub_blocked": "未报告重置时间。请在认证文件中逐个检查账号。",
+    "sub_empty": "添加 Claude、Codex 或 Gemini 账号后，智能体即可开始使用。",
+    "refreshing": "正在刷新",
+    "add_account": "添加账号",
+    "providers_label": "提供商",
+    "provider_ready": "{{usable}} / {{enabled}} 可用",
+    "col_account": "账号",
+    "col_requests": "近期请求",
+    "window_session": "会话",
+    "window_weekly": "每周",
+    "used_percent": "已用 {{value}}%",
+    "resets_in": "{{time}} 后重置",
+    "no_window": "未报告",
+    "meter_value": "已用 {{used}}%，{{time}} 后重置",
+    "meter_value_no_reset": "已用 {{used}}%",
+    "state_ready": "可用",
+    "state_low": "余量不足",
+    "state_out": "已用完",
+    "state_out_until": "已用完，{{time}} 后恢复",
+    "state_cooling": "冷却中",
+    "state_cooling_until": "冷却中，剩余 {{time}}",
+    "state_signin": "需要重新登录",
+    "state_error": "无法使用",
+    "state_checking": "正在查询额度",
+    "state_untracked": "未报告额度",
+    "state_disabled": "已停用",
+    "action_clear_cooldown": "清除冷却",
+    "action_sign_in": "登录",
+    "action_details": "详情",
+    "cooldown_cleared": "已清除 {{name}} 的冷却。",
+    "cooldown_failed": "无法清除 {{name}} 的冷却：{{message}}",
+    "activity_label": "最近 {{time}} 的请求",
+    "activity_slot": "{{start}} 至 {{end}}：成功 {{success}}，失败 {{failed}}",
+    "activity_slot_idle": "{{start}} 至 {{end}}：无请求",
+    "load_failed": "无法加载账号：{{message}}",
+    "retry": "重试"
   }
 }
