@@ -67,8 +67,8 @@
     "unsaved_changes_message": "Kaydedilmemiş Değişiklikler Var. Şimdi Ayrılırsan Bunlar Silinir. Ayrılmak İstiyor Musun?"
   },
   "title": {
-    "login": "CLIProxyAPI Yönetim Merkezi",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLIProxyAPI",
@@ -120,7 +120,8 @@
     "plugins": "Eklentiler",
     "config_management": "Yapılandırma Paneli",
     "logs": "Günlük Görüntüleyici",
-    "system_info": "Yönetim Merkezi Bilgisi"
+    "system_info": "Yönetim Merkezi Bilgisi",
+    "overview": "Genel bakış"
   },
   "nav_groups": {
     "operate": "İşlet",
@@ -140,7 +141,8 @@
     "plugins": "Kurulum, güncelleme ve yapılandırma",
     "logs": "İstek İzleme",
     "config_management": "Ağ Geçidi Yapılandırması",
-    "system_info": "Çalışma Zamanı ve Tanılama"
+    "system_info": "Çalışma Zamanı ve Tanılama",
+    "overview": "Hesaplara bir bakışta"
   },
   "dashboard": {
     "hero_verdict_good": "Tüm Sistemler Dengede",
@@ -2615,5 +2617,52 @@
     "remove_pattern": "{{row}}. regex satırını sil",
     "move_up": "{{row}}. regex satırını yukarı taşı",
     "move_down": "{{row}}. regex satırını aşağı taşı"
+  },
+  "overview": {
+    "title_ready": "Ajanlarınız çalışabilir.",
+    "title_partial": "{{providers}} için kota kalmadı.",
+    "title_blocked": "Tüm hesapların kotası doldu.",
+    "title_checking": "Hesaplar kontrol ediliyor…",
+    "title_empty": "Henüz bağlı hesap yok.",
+    "sub_ready": "Kotası olan hesaplar: {{usable}} / {{enabled}}.",
+    "sub_partial_time": "{{time}} içinde geri gelir. Diğer sağlayıcılar istekleri almaya devam ediyor.",
+    "sub_partial": "Diğer sağlayıcılar istekleri almaya devam ediyor.",
+    "sub_blocked_time": "İlk hesap {{time}} içinde geri gelir.",
+    "sub_blocked": "Sıfırlama zamanı bildirilmedi. Her hesabı kimlik doğrulama dosyalarında kontrol edin.",
+    "sub_empty": "Bir Claude, Codex veya Gemini hesabı ekleyin; ajanlarınız onu kullanmaya başlasın.",
+    "refreshing": "Yenileniyor",
+    "add_account": "Hesap ekle",
+    "providers_label": "Sağlayıcılar",
+    "provider_ready": "{{usable}} / {{enabled}} hazır",
+    "col_account": "Hesap",
+    "col_requests": "Son istekler",
+    "window_session": "Oturum",
+    "window_weekly": "Haftalık",
+    "used_percent": "%{{value}} kullanıldı",
+    "resets_in": "{{time}} içinde sıfırlanır",
+    "no_window": "Bildirilmedi",
+    "meter_value": "%{{used}} kullanıldı, {{time}} içinde sıfırlanır",
+    "meter_value_no_reset": "%{{used}} kullanıldı",
+    "state_ready": "Hazır",
+    "state_low": "Azalıyor",
+    "state_out": "Tükendi",
+    "state_out_until": "Tükendi, {{time}} içinde geri gelir",
+    "state_cooling": "Bekleme süresinde",
+    "state_cooling_until": "Bekleme süresinde, {{time}} kaldı",
+    "state_signin": "Yeniden giriş gerekli",
+    "state_error": "Çalışmıyor",
+    "state_checking": "Kota kontrol ediliyor",
+    "state_untracked": "Kota bildirilmiyor",
+    "state_disabled": "Devre dışı",
+    "action_clear_cooldown": "Bekleme süresini temizle",
+    "action_sign_in": "Giriş yap",
+    "action_details": "Ayrıntılar",
+    "cooldown_cleared": "{{name}} için bekleme süresi temizlendi.",
+    "cooldown_failed": "{{name}} için bekleme süresi temizlenemedi: {{message}}",
+    "activity_label": "Son {{time}} içindeki istekler",
+    "activity_slot": "{{start}}–{{end}}: {{success}} başarılı, {{failed}} başarısız",
+    "activity_slot_idle": "{{start}}–{{end}}: istek yok",
+    "load_failed": "Hesaplar yüklenemedi: {{message}}",
+    "retry": "Tekrar dene"
   }
 }

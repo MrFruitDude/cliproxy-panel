@@ -1,3 +1,4 @@
+import { Gauge } from 'lucide-react';
 import {
   ReactNode,
   RefObject,
@@ -61,6 +62,7 @@ import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sideba
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
+  overview: <Gauge size={18} strokeWidth={1.75} aria-hidden />,
   dashboard: <IconSidebarDashboard size={18} />,
   quickStart: <IconSidebarQuickStart size={18} />,
   aiProviders: <IconSidebarProviders size={18} />,
@@ -366,7 +368,7 @@ export function MainLayout() {
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
 
-  const fullBrandName = 'CLI Proxy API Management Center';
+  const fullBrandName = t('title.login');
   const abbrBrandName = t('title.abbr');
   const arrivingFromLogin = useLoginTransitionStore((state) => state.phase === 'revealing');
   const isLogsPage = location.pathname.startsWith('/logs');
@@ -624,6 +626,12 @@ export function MainLayout() {
       items: [
         {
           path: '/',
+          labelKey: 'nav.overview',
+          metaKey: 'nav_meta.overview',
+          icon: sidebarIcons.overview,
+        },
+        {
+          path: '/dashboard',
           labelKey: 'nav.dashboard',
           metaKey: 'nav_meta.dashboard',
           icon: sidebarIcons.dashboard,
@@ -728,7 +736,7 @@ export function MainLayout() {
   const getRouteOrder = (pathname: string) => {
     const trimmedPath =
       pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-    const normalizedPath = trimmedPath === '/dashboard' ? '/' : trimmedPath;
+    const normalizedPath = trimmedPath;
 
     const authFilesIndex = navOrder.indexOf('/auth-files');
     if (authFilesIndex !== -1) {
@@ -752,7 +760,7 @@ export function MainLayout() {
     const normalize = (pathname: string) => {
       const trimmed =
         pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-      return trimmed === '/dashboard' ? '/' : trimmed;
+      return trimmed;
     };
 
     const from = normalize(fromPathname);
@@ -1175,7 +1183,7 @@ export function MainLayout() {
         >
           <div className="sidebar-header">
             <div className="sidebar-brand" title={fullBrandName}>
-              <img src={INLINE_LOGO_JPEG} alt="CPAMC logo" className="sidebar-brand-logo" />
+              <img src={INLINE_LOGO_JPEG} alt="" className="sidebar-brand-logo" />
               {showSidebarLabels && (
                 <span className="sidebar-brand-text">
                   <span className="sidebar-brand-title">{abbrBrandName}</span>

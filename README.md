@@ -19,6 +19,25 @@ Manage providers, credentials, quotas, and logs — from a single HTML file.
 
 </div>
 
+> [!NOTE]
+> **This is a fork:** `MrFruitDude/cliproxy-panel`. It is the upstream Management Center
+> with an ObsidianUI look and one new page.
+>
+> - **Overview (`/`)** is new and built with [ObsidianUI](https://github.com/Atharvsinh-codez/ObsidianUI)
+>   components. It answers one question first: can your agents run right now? Then it shows
+>   each account's session and weekly use, pace, reset time and recent requests. Upstream's
+>   dashboard moves to `/dashboard`.
+> - **Every other page** is upstream's code under the Obsidian palette and Geist type. Only the
+>   theme tokens changed.
+> - New code lives in `src/features/overview/`, `src/components/obsidian/`, `src/lib/` and
+>   `src/styles/obsidian.css`. That keeps rebases on upstream cheap.
+> - Releases publish `management.html` like upstream. CLIProxyAPI can load it with
+>   `remote-management.panel-github-repository: https://github.com/MrFruitDude/cliproxy-panel`.
+>
+> ObsidianUI is MIT-licensed, © Atharvsinh. The components in `src/components/obsidian/` come
+> from its registry, and `activity-bars.tsx` is adapted from its StatusBars block.
+
+
 ---
 
 ## One place to manage your instance

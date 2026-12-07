@@ -60,6 +60,8 @@
 
 .root input:checked + .track .thumb {
   transform: translateX(20px);
+  // Fork: the dark theme's solid primary is near-white, so a white thumb would vanish.
+  background: var(--primary-contrast, #fff);
 }
 
 .label {

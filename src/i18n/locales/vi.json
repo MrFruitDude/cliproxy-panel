@@ -67,8 +67,8 @@
     "unsaved_changes_message": "Bạn có thay đổi chưa lưu. Rời đi bây giờ sẽ mất các thay đổi đó. Bạn có muốn rời đi không?"
   },
   "title": {
-    "login": "Trung tâm Quản lý CLI Proxy API",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLI Proxy API",
@@ -120,7 +120,8 @@
     "plugins": "Plugin",
     "config_management": "Bảng cấu hình",
     "logs": "Trình xem Log",
-    "system_info": "Thông tin Trung tâm Quản lý"
+    "system_info": "Thông tin Trung tâm Quản lý",
+    "overview": "Tổng quan"
   },
   "nav_groups": {
     "operate": "Vận hành",
@@ -140,7 +141,8 @@
     "plugins": "Cài đặt, cập nhật & cấu hình",
     "logs": "Truy vết yêu cầu",
     "config_management": "Cấu hình gateway",
-    "system_info": "Runtime & chẩn đoán"
+    "system_info": "Runtime & chẩn đoán",
+    "overview": "Tài khoản trong nháy mắt"
   },
   "dashboard": {
     "hero_verdict_good": "Mọi hệ thống ổn định",
@@ -2615,5 +2617,52 @@
     "remove_pattern": "Xóa quy tắc regex dòng {{row}}",
     "move_up": "Chuyển quy tắc regex dòng {{row}} lên",
     "move_down": "Chuyển quy tắc regex dòng {{row}} xuống"
+  },
+  "overview": {
+    "title_ready": "Các agent của bạn có thể chạy.",
+    "title_partial": "{{providers}} đã hết hạn mức.",
+    "title_blocked": "Mọi tài khoản đều đã hết hạn mức.",
+    "title_checking": "Đang kiểm tra tài khoản…",
+    "title_empty": "Chưa kết nối tài khoản nào.",
+    "sub_ready": "Tài khoản còn hạn mức: {{usable}} / {{enabled}}.",
+    "sub_partial_time": "Hoạt động lại sau {{time}}. Các nhà cung cấp khác vẫn nhận yêu cầu.",
+    "sub_partial": "Các nhà cung cấp khác vẫn nhận yêu cầu.",
+    "sub_blocked_time": "Tài khoản đầu tiên hoạt động lại sau {{time}}.",
+    "sub_blocked": "Không có thời gian đặt lại. Hãy kiểm tra từng tài khoản trong mục tệp xác thực.",
+    "sub_empty": "Thêm tài khoản Claude, Codex hoặc Gemini để các agent bắt đầu sử dụng.",
+    "refreshing": "Đang làm mới",
+    "add_account": "Thêm tài khoản",
+    "providers_label": "Nhà cung cấp",
+    "provider_ready": "{{usable}} / {{enabled}} sẵn sàng",
+    "col_account": "Tài khoản",
+    "col_requests": "Yêu cầu gần đây",
+    "window_session": "Phiên",
+    "window_weekly": "Hằng tuần",
+    "used_percent": "Đã dùng {{value}}%",
+    "resets_in": "đặt lại sau {{time}}",
+    "no_window": "Không có dữ liệu",
+    "meter_value": "Đã dùng {{used}}%, đặt lại sau {{time}}",
+    "meter_value_no_reset": "Đã dùng {{used}}%",
+    "state_ready": "Sẵn sàng",
+    "state_low": "Sắp hết",
+    "state_out": "Đã hết",
+    "state_out_until": "Đã hết, hoạt động lại sau {{time}}",
+    "state_cooling": "Đang tạm nghỉ",
+    "state_cooling_until": "Đang tạm nghỉ, còn {{time}}",
+    "state_signin": "Cần đăng nhập lại",
+    "state_error": "Không hoạt động",
+    "state_checking": "Đang kiểm tra hạn mức",
+    "state_untracked": "Không báo hạn mức",
+    "state_disabled": "Đã tắt",
+    "action_clear_cooldown": "Xóa thời gian nghỉ",
+    "action_sign_in": "Đăng nhập",
+    "action_details": "Chi tiết",
+    "cooldown_cleared": "Đã xóa thời gian nghỉ cho {{name}}.",
+    "cooldown_failed": "Không thể xóa thời gian nghỉ cho {{name}}: {{message}}",
+    "activity_label": "Yêu cầu trong {{time}} qua",
+    "activity_slot": "{{start}} đến {{end}}: {{success}} thành công, {{failed}} thất bại",
+    "activity_slot_idle": "{{start}} đến {{end}}: không có yêu cầu",
+    "load_failed": "Không thể tải tài khoản: {{message}}",
+    "retry": "Thử lại"
   }
 }

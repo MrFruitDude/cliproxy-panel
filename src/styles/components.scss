@@ -81,6 +81,11 @@
   .btn.btn-ghost {
     color: #fff;
   }
+
+  // Fork: the dark primary fill is near-white, so its label takes the contrast colour.
+  .btn.btn-primary {
+    color: var(--primary-contrast);
+  }
 }
 
 .input,

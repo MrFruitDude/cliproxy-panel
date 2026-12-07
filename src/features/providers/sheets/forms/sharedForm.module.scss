@@ -177,6 +177,11 @@
     background: var(--primary-solid);
   }
 
+  // Fork: the dark theme's solid primary is near-white, so a white thumb would vanish.
+  &:checked::before {
+    background: var(--primary-contrast, #fff);
+  }
+
   &:checked::before {
     transform: translateX(12px);
     background: var(--bg-secondary);

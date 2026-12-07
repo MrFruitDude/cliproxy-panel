@@ -67,8 +67,8 @@
     "unsaved_changes_message": "You have unsaved changes. Leaving now will discard them. Do you want to leave?"
   },
   "title": {
-    "login": "CLI Proxy API Management Center",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLI Proxy API",
@@ -120,7 +120,8 @@
     "plugins": "Plugins",
     "config_management": "Config Panel",
     "logs": "Logs Viewer",
-    "system_info": "Management Center Info"
+    "system_info": "Management Center Info",
+    "overview": "Overview"
   },
   "nav_groups": {
     "operate": "Operate",
@@ -140,7 +141,8 @@
     "plugins": "Install, update & configure",
     "logs": "Request tracing",
     "config_management": "Gateway configuration",
-    "system_info": "Runtime & diagnostics"
+    "system_info": "Runtime & diagnostics",
+    "overview": "Accounts at a glance"
   },
   "dashboard": {
     "hero_verdict_good": "All systems steady",
@@ -2615,5 +2617,52 @@
     "remove_pattern": "Remove regex row {{row}}",
     "move_up": "Move regex row {{row}} up",
     "move_down": "Move regex row {{row}} down"
+  },
+  "overview": {
+    "title_ready": "Your agents can run.",
+    "title_partial": "{{providers}} has no room left.",
+    "title_blocked": "Every account is out of room.",
+    "title_checking": "Checking your accounts…",
+    "title_empty": "No accounts connected yet.",
+    "sub_ready": "Accounts with room: {{usable}} of {{enabled}}.",
+    "sub_partial_time": "Back in {{time}}. Other providers are still taking requests.",
+    "sub_partial": "Other providers are still taking requests.",
+    "sub_blocked_time": "The first account is back in {{time}}.",
+    "sub_blocked": "No reset time was reported. Open Auth Files to check each account.",
+    "sub_empty": "Add a Claude, Codex or Gemini account, and your agents can start using it.",
+    "refreshing": "Refreshing",
+    "add_account": "Add an account",
+    "providers_label": "Providers",
+    "provider_ready": "{{usable}} of {{enabled}} ready",
+    "col_account": "Account",
+    "col_requests": "Recent requests",
+    "window_session": "Session",
+    "window_weekly": "Weekly",
+    "used_percent": "{{value}}% used",
+    "resets_in": "resets in {{time}}",
+    "no_window": "Not reported",
+    "meter_value": "{{used}}% used, resets in {{time}}",
+    "meter_value_no_reset": "{{used}}% used",
+    "state_ready": "Ready",
+    "state_low": "Running low",
+    "state_out": "Used up",
+    "state_out_until": "Used up, back in {{time}}",
+    "state_cooling": "Cooling down",
+    "state_cooling_until": "Cooling down, {{time}} left",
+    "state_signin": "Sign in again",
+    "state_error": "Not working",
+    "state_checking": "Checking quota",
+    "state_untracked": "No quota reported",
+    "state_disabled": "Disabled",
+    "action_clear_cooldown": "Clear cooldown",
+    "action_sign_in": "Sign in",
+    "action_details": "Details",
+    "cooldown_cleared": "Cooldown cleared for {{name}}.",
+    "cooldown_failed": "Could not clear the cooldown for {{name}}: {{message}}",
+    "activity_label": "Requests in the last {{time}}",
+    "activity_slot": "{{start}} to {{end}}: {{success}} succeeded, {{failed}} failed",
+    "activity_slot_idle": "{{start}} to {{end}}: no requests",
+    "load_failed": "Could not load accounts: {{message}}",
+    "retry": "Try again"
   }
 }

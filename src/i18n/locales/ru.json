@@ -67,8 +67,8 @@
     "unsaved_changes_message": "У вас есть несохранённые изменения. Если вы уйдёте, они будут потеряны. Выйти?"
   },
   "title": {
-    "login": "Центр управления CLI Proxy API",
-    "abbr": "CPAMC"
+    "login": "CLIProxy",
+    "abbr": "CLIProxy"
   },
   "splash": {
     "title": "CLI Proxy API",
@@ -120,7 +120,8 @@
     "plugins": "Плагины",
     "config_management": "Панель конфигурации",
     "logs": "Просмотр логов",
-    "system_info": "Информация системы"
+    "system_info": "Информация системы",
+    "overview": "Обзор"
   },
   "nav_groups": {
     "operate": "Работа",
@@ -140,7 +141,8 @@
     "plugins": "Установка, обновление и настройка",
     "logs": "Трассировка запросов",
     "config_management": "Базовая конфигурация шлюза",
-    "system_info": "Состояние и диагностика"
+    "system_info": "Состояние и диагностика",
+    "overview": "Аккаунты одним взглядом"
   },
   "dashboard": {
     "hero_verdict_good": "Всё стабильно",
@@ -2633,5 +2635,52 @@
     "remove_pattern": "Удалить правило regex {{row}}",
     "move_up": "Переместить правило regex {{row}} вверх",
     "move_down": "Переместить правило regex {{row}} вниз"
+  },
+  "overview": {
+    "title_ready": "Ваши агенты могут работать.",
+    "title_partial": "У {{providers}} не осталось лимита.",
+    "title_blocked": "Лимит исчерпан на всех аккаунтах.",
+    "title_checking": "Проверяем аккаунты…",
+    "title_empty": "Аккаунты ещё не подключены.",
+    "sub_ready": "Аккаунтов с запасом: {{usable}} из {{enabled}}.",
+    "sub_partial_time": "Восстановится через {{time}}. Другие провайдеры продолжают принимать запросы.",
+    "sub_partial": "Другие провайдеры продолжают принимать запросы.",
+    "sub_blocked_time": "Первый аккаунт восстановится через {{time}}.",
+    "sub_blocked": "Время сброса не сообщено. Проверьте каждый аккаунт в разделе файлов авторизации.",
+    "sub_empty": "Добавьте аккаунт Claude, Codex или Gemini, и агенты смогут его использовать.",
+    "refreshing": "Обновление",
+    "add_account": "Добавить аккаунт",
+    "providers_label": "Провайдеры",
+    "provider_ready": "Готово: {{usable}} из {{enabled}}",
+    "col_account": "Аккаунт",
+    "col_requests": "Недавние запросы",
+    "window_session": "Сессия",
+    "window_weekly": "Неделя",
+    "used_percent": "Использовано {{value}}%",
+    "resets_in": "сброс через {{time}}",
+    "no_window": "Нет данных",
+    "meter_value": "Использовано {{used}}%, сброс через {{time}}",
+    "meter_value_no_reset": "Использовано {{used}}%",
+    "state_ready": "Готов",
+    "state_low": "Лимит на исходе",
+    "state_out": "Лимит исчерпан",
+    "state_out_until": "Лимит исчерпан, вернётся через {{time}}",
+    "state_cooling": "Охлаждение",
+    "state_cooling_until": "Охлаждение, осталось {{time}}",
+    "state_signin": "Нужно войти снова",
+    "state_error": "Не работает",
+    "state_checking": "Проверка лимита",
+    "state_untracked": "Лимит не сообщается",
+    "state_disabled": "Отключён",
+    "action_clear_cooldown": "Сбросить охлаждение",
+    "action_sign_in": "Войти",
+    "action_details": "Подробнее",
+    "cooldown_cleared": "Охлаждение для {{name}} сброшено.",
+    "cooldown_failed": "Не удалось сбросить охлаждение для {{name}}: {{message}}",
+    "activity_label": "Запросы за последние {{time}}",
+    "activity_slot": "{{start}}–{{end}}: успешно {{success}}, ошибок {{failed}}",
+    "activity_slot_idle": "{{start}}–{{end}}: запросов нет",
+    "load_failed": "Не удалось загрузить аккаунты: {{message}}",
+    "retry": "Повторить"
   }
 }
