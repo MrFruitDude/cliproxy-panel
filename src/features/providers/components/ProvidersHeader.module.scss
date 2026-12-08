@@ -41,7 +41,7 @@
 
   &::before {
     content: '▍';
-    color: var(--viz-success);
+    color: var(--success-color);
     font-size: 13px;
     line-height: 1;
     align-self: center;
@@ -55,7 +55,7 @@
 }
 
 .metaActive {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .metaMuted {

@@ -384,7 +384,7 @@ $site-radius: 12px;
 }
 
 .site[data-status='success'] .status {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .site[data-status='error'] .status {

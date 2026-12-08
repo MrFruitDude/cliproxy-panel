@@ -292,56 +292,67 @@ function HeadlineBlock({
     }
   }
 
+  // The brand band is orange while agents can run (or nothing is known yet). When some or
+  // all accounts are blocked it turns ink, so brand orange never stands in for a warning.
+  const bandTone = tone === 'degraded' || tone === 'down' ? tone : 'brand';
+
   return (
-    <header className="flex flex-col gap-6 pt-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="flex min-w-0 max-w-[44rem] flex-col gap-3">
-          <h1
-            aria-live="polite"
-            className="flex items-center gap-3.5 text-balance text-[clamp(28px,4.2vw,44px)] font-[560] leading-[1.04] tracking-[-0.035em]"
-          >
-            <span aria-hidden className="relative grid size-3 shrink-0 place-items-center">
-              {(tone === 'down' || tone === 'degraded') && (
-                <span
-                  className={cn(
-                    'obsidian-ping absolute inset-0 rounded-full',
-                    tone === 'down' ? 'bg-status-down' : 'bg-status-degraded'
-                  )}
-                />
-              )}
+    <header className="flex flex-col gap-5 pt-2">
+      <div
+        className="brand-band flex min-h-[188px] flex-col items-center justify-center gap-6 px-6 py-11 text-center"
+        data-tone={bandTone}
+      >
+        <h1
+          aria-live="polite"
+          className="flex max-w-[22ch] items-center gap-3.5 text-balance text-[clamp(30px,4vw,48px)] font-medium leading-[1.02] tracking-[-0.025em]"
+        >
+          <span aria-hidden className="relative grid size-3 shrink-0 place-items-center">
+            {(tone === 'down' || tone === 'degraded') && (
               <span
                 className={cn(
-                  'size-2.5 rounded-full',
-                  tone === 'up' && 'bg-status-up',
-                  tone === 'degraded' && 'bg-status-degraded',
-                  tone === 'down' && 'bg-status-down',
-                  tone === 'none' && 'obsidian-pulse bg-muted-foreground/50'
+                  'obsidian-ping absolute inset-0 rounded-full',
+                  tone === 'down' ? 'bg-status-down' : 'bg-status-degraded'
                 )}
               />
-            </span>
-            {title}
-          </h1>
-          {detail && (
-            <p className="text-pretty text-[15px] leading-6 text-muted-foreground">{detail}</p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          {headline.kind === 'empty' && (
-            <Button size="sm" onClick={onAddAccount}>
-              {t('overview.add_account')}
-            </Button>
+            )}
+            <span
+              className={cn(
+                'size-2.5 rounded-full',
+                tone === 'up' && 'bg-white',
+                tone === 'degraded' && 'bg-status-degraded',
+                tone === 'down' && 'bg-status-down',
+                tone === 'none' && 'obsidian-pulse bg-white/70'
+              )}
+            />
+          </span>
+          {title}
+        </h1>
+        {headline.kind === 'empty' && (
+          <button
+            type="button"
+            onClick={onAddAccount}
+            className="h-11 rounded-full bg-white px-6 text-[15px] font-medium text-[#171717] outline-none transition-colors duration-200 hover:bg-[#fdf0e8] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--band-bg)]"
+          >
+            {t('overview.add_account')}
+          </button>
+        )}
+      </div>
+
+      {(detail || (busy && headline.kind !== 'checking')) && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-0.5">
+          {detail ? (
+            <p className="text-pretty text-[14px] leading-[21px] text-[var(--text-secondary)]">{detail}</p>
+          ) : (
+            <span />
           )}
           {busy && headline.kind !== 'checking' && (
-            <span className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-              <RefreshCw
-                aria-hidden
-                className="size-3.5 animate-spin motion-reduce:animate-none"
-              />
+            <span className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+              <RefreshCw aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
               {t('overview.refreshing')}
             </span>
           )}
         </div>
-      </div>
+      )}
 
       {groups.length > 0 && (
         <nav aria-label={t('overview.providers_label')} className="flex flex-wrap gap-2">
@@ -364,7 +375,7 @@ function HeadlineBlock({
                     .getElementById(`provider-${group.provider}`)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card px-3 text-[13px] font-medium text-foreground outline-none transition-colors hover:border-[var(--border-hover)] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                className="inline-flex h-8 items-center gap-2 rounded-lg bg-card px-3 text-[13px] font-medium text-foreground shadow-ring outline-none transition-colors duration-200 hover:bg-[var(--bg-quinary)] focus-visible:ring-2 focus-visible:ring-foreground"
               >
                 <span aria-hidden className={cn('size-1.5 rounded-full', state)} />
                 {group.label}
@@ -404,19 +415,19 @@ function ProviderSection({
   return (
     <section id={`provider-${group.provider}`} aria-labelledby={headingId} className="scroll-mt-6">
       <div className="mb-3 flex items-baseline justify-between gap-4 px-0.5">
-        <h2 id={headingId} className="text-[17px] font-semibold tracking-[-0.02em]">
+        <h2 id={headingId} className="text-[16px] font-medium leading-6 tracking-[-0.01em]">
           {group.label}
         </h2>
-        <span className="text-[13px] tabular-nums text-muted-foreground">
+        <span className="text-[12px] font-medium tabular-nums text-muted-foreground">
           {t('overview.provider_ready', { usable: group.usable, enabled: group.enabled })}
         </span>
       </div>
 
-      <div className="@container overflow-hidden rounded-xl border border-border bg-card">
+      <div className="@container overflow-hidden rounded-xl bg-card shadow-ring">
         <div
           aria-hidden
           className={cn(
-            'hidden gap-6 border-b border-border px-5 py-2.5 text-[12px] text-muted-foreground @[900px]:grid',
+            'hidden gap-6 border-b border-border px-5 py-2.5 text-[12px] font-medium text-muted-foreground @[900px]:grid',
             hasWindows
               ? 'grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_8.5rem]'
               : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_8.5rem]'
@@ -569,7 +580,7 @@ function StateLine({
     <span
       className={cn(
         'text-[12.5px] leading-4',
-        urgent ? 'text-status-down' : warn ? 'text-status-degraded' : 'text-muted-foreground'
+        urgent ? 'text-status-down' : warn ? 'text-status-degraded-text' : 'text-muted-foreground'
       )}
       title={account.message ?? undefined}
     >
@@ -699,7 +710,7 @@ function LoadingGroups() {
       {[3, 2].map((rows, group) => (
         <div key={group} className="flex flex-col gap-3">
           <Skeleton className="h-5 w-28" />
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-xl bg-card shadow-ring">
             {Array.from({ length: rows }, (_, index) => (
               <div key={index} className="flex items-center gap-6 border-t border-border px-5 py-5 first:border-t-0">
                 <Skeleton className="h-4 w-56" />

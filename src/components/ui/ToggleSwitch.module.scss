@@ -54,14 +54,15 @@
   transition: transform var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 }
 
+// On is ink, not orange: orange stays for the brand band and the one main action (taste/cloudflare).
 .root input:checked + .track {
-  background: var(--primary-solid);
+  background: var(--text-primary);
 }
 
 .root input:checked + .track .thumb {
   transform: translateX(20px);
-  // Fork: the dark theme's solid primary is near-white, so a white thumb would vanish.
-  background: var(--primary-contrast, #fff);
+  // The track flips with the theme (ink in light, near-white in dark), so the thumb takes the ground.
+  background: var(--bg-primary);
 }
 
 .label {

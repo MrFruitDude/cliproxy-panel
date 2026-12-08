@@ -27,7 +27,7 @@
   }
 
   &[data-copied='true'] {
-    color: var(--viz-success);
+    color: var(--success-color);
   }
 }
 
@@ -58,7 +58,7 @@
 
   .icon[data-copied='true']:hover,
   .labeled[data-copied='true']:hover {
-    color: var(--viz-success);
+    color: var(--success-color);
   }
 }
 

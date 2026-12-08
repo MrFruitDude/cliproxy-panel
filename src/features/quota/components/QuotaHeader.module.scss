@@ -43,7 +43,7 @@
   /* 终端游标：结构记号，与凭证库 meta 行同语汇 */
   &::before {
     content: '▍';
-    color: var(--viz-success);
+    color: var(--success-color);
     font-size: 13px;
     line-height: 1;
     align-self: center;
@@ -61,7 +61,7 @@
 }
 
 .metaLoaded {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .metaMuted {
