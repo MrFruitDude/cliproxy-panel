@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Cloudflare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
+  :root {
+    --taste-canvas: #fbfbfb;
+    --taste-ground: #ffffff;
+    --taste-recessed: #f3f3f3;
+    --taste-ink: #171717;
+    --taste-ink-label: #525252;
+    --taste-ink-soft: #737373;
+    --taste-line: #e9e9e9;
+    --taste-ring: 0 0 0 1px rgb(10 10 10 / .1), 0 1px 2px rgb(0 0 0 / .05);
+    --taste-brand: #ff5e1f;
+    --taste-glow: #fbe09b;
+    --taste-cta: #c94a0a;
+    --taste-link: #c2410c;
+    --taste-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --taste-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    --taste-radius: 8px;
+    --taste-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · CLOUDFLARE
+Source:   cloudflare.com (first screen in source.png) and the signed-in dashboard (computed styles read, no capture kept) · 2026-12-07
+Feels:    a calm grey workspace of hairlines and 8px rings, with one hot orange band that glows like a sunrise
+Rules:    - Ink #171717 / #525252 / #737373 on a #fbfbfb canvas, cards #ffffff; hairlines #e9e9e9, never darker
+          - Inter 500 at 13/19.5 for nav and controls, 400 14/21 body, tracking -0.16px; titles 600 30/36
+          - Controls 32-36 tall, radius 8, edged by a 1px ring at 10% ink plus a 1px drop, never a solid border
+          - Orange at most twice a screen: the #ff5e1f LED band glowing #fbe09b at its foot, and one glossy CTA
+          - Orange text #c2410c (5.2:1); white labels only on #c94a0a or darker; status never wears brand orange
+          - Hover changes colour only, 200ms cubic-bezier(0.19,1,0.22,1); active nav is a #f3f3f3 fill, no bar
+Swaps:    STK Bureau Sans (site, licensed) -> Inter, the dashboard's own face; Paper Mono / Apercu Mono -> Geist Mono
+Avoid:    orange for warnings, card drop shadows, borders over 1px, pills on controls, gradients outside band and CTA
+Dark:     derived, not in the source: canvas #050505, cards #0f0f0f, hairline #262626, ink #f5f5f5 / #a1a1a1, orange text #ff7a45
+Note:     source.png is the reference: not committed, remove it before sharing
+-->
+
+<template id="source" data-name="Source · cloudflare.com, first screen, 1440×900" data-w="720">
+  <style>
+    :host { display: block; background: #fff; font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: 0; padding: 10px 14px; }
+  </style>
+  <img src="source.png" alt="The source's first screen: an orange hero band with a white headline and a white pill button">
+  <p>1440 × 900 desktop capture, 2026-12-07. Dashboard values were read from computed styles only.</p>
+</template>
+
+<template id="palette" data-name="Palette · grey workspace, one orange band" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); letter-spacing: -0.16px; }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 96px; border-radius: 10px; overflow: hidden; box-shadow: var(--taste-ring); }
+    .dark { margin-top: 12px; height: 40px; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 14px; height: 14px; border-radius: 4px; margin-bottom: 8px; box-shadow: var(--taste-ring); }
+    .role { color: var(--taste-ink-soft); }
+    h4 { margin: 22px 0 0; font: 500 12px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:52;background:#ffffff"></div><div style="flex:18;background:#fbfbfb"></div><div style="flex:6;background:#f3f3f3"></div><div style="flex:3;background:#e9e9e9"></div><div style="flex:9;background:#171717"></div><div style="flex:4;background:#737373"></div><div style="flex:6;background:#ff5e1f"></div><div style="flex:1;background:#fbe09b"></div><div style="flex:1;background:#c2410c"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#ffffff"></i>#ffffff<div class="role">cards, controls</div></div>
+      <div><i style="background:#fbfbfb"></i>#fbfbfb<div class="role">canvas behind everything</div></div>
+      <div><i style="background:#f3f3f3"></i>#f3f3f3<div class="role">active nav, recessed</div></div>
+      <div><i style="background:#e9e9e9"></i>#e9e9e9<div class="role">hairlines between rows</div></div>
+      <div><i style="background:#171717"></i>#171717<div class="role">ink · titles, values</div></div>
+      <div><i style="background:#737373"></i>#737373<div class="role">ink · labels, meta</div></div>
+      <div><i style="background:#ff5e1f"></i>#ff5e1f<div class="role">brand band only</div></div>
+      <div><i style="background:#fbe09b"></i>#fbe09b<div class="role">sunrise at the band's foot</div></div>
+      <div><i style="background:#c94a0a"></i>#c94a0a<div class="role">CTA fill, white label</div></div>
+      <div><i style="background:#c2410c"></i>#c2410c<div class="role">orange text, links</div></div>
+      <div><i style="background:#009966"></i>#009966<div class="role">status · good</div></div>
+      <div><i style="background:#d18700"></i>#d18700 / #e7000b<div class="role">status · low / down</div></div>
+    </div>
+    <h4>Dark, derived</h4>
+    <div class="strip dark">
+      <div style="flex:40;background:#050505"></div><div style="flex:30;background:#0f0f0f"></div><div style="flex:8;background:#262626"></div><div style="flex:12;background:#f5f5f5"></div><div style="flex:5;background:#a1a1a1"></div><div style="flex:5;background:#ff7a45"></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Inter for everything, Geist Mono for numbers in code" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
+    .aa { font-size: 112px; line-height: .8; letter-spacing: -0.04em; font-weight: 600; }
+    .set { font-size: 14px; line-height: 21px; letter-spacing: -0.16px; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 20px; letter-spacing: -0.16px; }
+    .weights span { font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+    .mono { font-family: var(--taste-mono); }
+    .name { grid-column: 1 / -1; margin-top: 14px; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:600">Route every request <span>600 · page titles, big numbers</span></div>
+      <div style="font-weight:500">Route every request <span>500 · nav, buttons, labels</span></div>
+      <div style="font-weight:400">Route every request <span>400 · body, help text</span></div>
+      <div class="mono" style="font-size:16px">edge-7f3a · 12,480 req <span>Geist Mono 400 · ids, keys, counts</span></div>
+    </div>
+    <div class="name">Inter, the face the dashboard ships. The site's STK Bureau Sans and Apercu Mono are licensed, so not used.</div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · title to caption" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 230px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="row"><span style="font: 500 56px/56px var(--taste-sans); letter-spacing: -0.025em">Ship from the edge</span><span class="label">band headline · 500 · 56/56 · −0.025em</span></div>
+  <div class="row"><span style="font: 600 30px/36px var(--taste-sans); letter-spacing: -0.16px">What runs here today?</span><span class="label">page title · 600 · 30/36 · −0.16px</span></div>
+  <div class="row"><span style="font: 600 24px/30px var(--taste-sans); letter-spacing: -0.16px">48.2k</span><span class="label">stat value · 600 · 24/30</span></div>
+  <div class="row"><span style="font: 500 16px/24px var(--taste-sans); letter-spacing: -0.16px">Edge routes</span><span class="label">section · 500 · 16/24</span></div>
+  <div class="row"><span style="font: 400 14px/21px var(--taste-sans); letter-spacing: -0.16px; color: var(--taste-ink-label)">Requests stay close to the people who send them.</span><span class="label">body · 400 · 14/21 · #525252</span></div>
+  <div class="row"><span style="font: 500 13px/19.5px var(--taste-sans); letter-spacing: -0.13px">Storage and queues</span><span class="label">nav, control · 500 · 13/19.5</span></div>
+  <div class="row"><span style="font: 500 12px/16px var(--taste-sans); letter-spacing: -0.16px; color: var(--taste-ink-soft)">Requests, last 24 hours</span><span class="label">card label · 500 · 12/16 · #737373</span></div>
+</template>
+
+<template id="signature" data-name="Signature · the orange LED band with a sunrise at its foot" data-w="960" data-h="420">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); padding: 10px; box-sizing: border-box; font-family: var(--taste-sans); }
+    .band { position: relative; height: 100%; border-radius: 16px; overflow: hidden; background: var(--taste-brand); color: #fff; display: grid; place-content: center; text-align: center; }
+    .band::before { content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(rgb(255 255 255 / .2) 0.9px, transparent 1.2px);
+      background-size: 4px 8.5px; mix-blend-mode: soft-light; }
+    .band::after { content: ''; position: absolute; left: 50%; bottom: -150px; width: 620px; height: 260px; translate: -50% 0;
+      border-radius: 50%; background: radial-gradient(closest-side, #fff6d6 0%, var(--taste-glow) 38%, rgb(255 168 92 / .6) 66%, transparent 100%);
+      filter: blur(8px); }
+    .edge { position: absolute; inset: 0; background: radial-gradient(55% 70% at 0% 28%, rgb(255 150 80 / .2), transparent 70%), radial-gradient(55% 70% at 100% 28%, rgb(255 150 80 / .2), transparent 70%); }
+    h2 { position: relative; z-index: 1; margin: 0; font-size: 52px; line-height: 1; letter-spacing: -0.025em; font-weight: 500; max-width: 15ch; }
+    p { position: relative; z-index: 1; margin: 22px auto 0; font-size: 18px; line-height: 1.2; letter-spacing: -0.025em; max-width: 36ch; }
+    a { position: relative; z-index: 1; justify-self: center; margin-top: 34px; padding: 12px 24px; border-radius: 999px; background: #fff; color: #171717; font: 500 16px/24px var(--taste-sans); text-decoration: none; transition: background-color 200ms var(--taste-ease); }
+    a:hover { background: #fdf0e8; }
+    a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="band">
+    <div class="edge" aria-hidden="true"></div>
+    <h2>Every request, routed before it lands</h2>
+    <p>One network for your keys, your agents and the limits they share.</p>
+    <a href="#signature">Start routing</a>
+  </div>
+</template>
+
+<template id="buttons" data-name="Button · glossy CTA, ringed neutral, ghost, every state" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 14px 18px; padding: 28px; align-items: center; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    button { font: 500 13px/20px var(--taste-sans); letter-spacing: -0.16px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--taste-radius); cursor: pointer;
+      transition: background-color 200ms var(--taste-ease), color 200ms var(--taste-ease), box-shadow 200ms var(--taste-ease); }
+    .cta { color: #fff; background: var(--taste-cta);
+      box-shadow: 0 0 0 1px #a83c06, inset 0 1px 3px rgb(255 214 170 / .24), inset 0 .5px .5px rgb(255 214 170 / .32), 0 6px 10px -4px rgb(201 74 10 / .24), 0 2px 4px -1px rgb(201 74 10 / .12); }
+    .cta:hover, .cta.is-hover { background: #b84207; }
+    .ring { color: var(--taste-ink); background: #fff; box-shadow: var(--taste-ring); }
+    .ring:hover, .ring.is-hover { background: #f8f8f8; }
+    .ghost { color: var(--taste-ink); background: transparent; }
+    .ghost:hover, .ghost.is-hover { background: var(--taste-recessed); }
+    button:active, button.is-press { filter: brightness(.94); }
+    button:focus-visible, button.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="grid">
+    <span class="label">rest</span><span class="label">hover</span><span class="label">press</span><span class="label">focus</span>
+    <button class="cta" type="button">Deploy route</button><button class="cta is-hover" type="button">Deploy route</button><button class="cta is-press" type="button">Deploy route</button><button class="cta is-focus" type="button">Deploy route</button>
+    <button class="ring" type="button">Last 24 hours</button><button class="ring is-hover" type="button">Last 24 hours</button><button class="ring is-press" type="button">Last 24 hours</button><button class="ring is-focus" type="button">Last 24 hours</button>
+    <button class="ghost" type="button">Cancel</button><button class="ghost is-hover" type="button">Cancel</button><button class="ghost is-press" type="button">Cancel</button><button class="ghost is-focus" type="button">Cancel</button>
+  </div>
+</template>
+
+<template id="nav" data-name="Sidebar · section label, rest, hover, active, new tag" data-w="300">
+  <style>
+    :host { display: block; background: var(--taste-canvas); font-family: var(--taste-sans); letter-spacing: -0.13px; }
+    nav { padding: 20px 14px; display: grid; gap: 2px; }
+    h5 { margin: 14px 12px 6px; font: 500 13px/15px var(--taste-sans); color: var(--taste-ink-soft); }
+    a { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-radius: var(--taste-radius); color: var(--taste-ink); font: 500 13px/19.5px var(--taste-sans); text-decoration: none; transition: background-color 250ms cubic-bezier(.4,0,.2,1); }
+    a:hover, a.is-hover { background: #f6f6f6; }
+    a[aria-current] { background: var(--taste-recessed); }
+    a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    svg { width: 16px; height: 16px; stroke: var(--taste-ink-soft); fill: none; stroke-width: 1.25; flex: none; }
+    .tag { margin-left: 2px; padding: 2px 6px; border-radius: 999px; font: 500 11px/11px var(--taste-sans); box-shadow: inset 0 0 0 1px var(--taste-line); }
+    .chev { margin-left: auto; color: var(--taste-ink-soft); }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <nav>
+    <a href="#nav" aria-current="page"><svg viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11Z"/></svg>Home</a>
+    <a href="#nav"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Recents<span class="chev">›</span></a>
+    <h5>Build</h5>
+    <a href="#nav" class="is-hover"><svg viewBox="0 0 16 16"><path d="M8 2 13.5 8 8 14 2.5 8Z"/></svg>Compute<span class="chev">›</span></a>
+    <a href="#nav"><svg viewBox="0 0 16 16"><path d="M3 12V5M7 12V3M11 12V7M14 12V9"/></svg>Insights<span class="tag">New</span><span class="chev">›</span></a>
+  </nav>
+</template>
+
+<template id="stat" data-name="Card · stat with label, value, change and line" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-canvas); padding: 20px; font-family: var(--taste-sans); letter-spacing: -0.16px; }
+    .card { background: #fff; border-radius: 12px; box-shadow: var(--taste-ring); padding: 18px 18px 10px; }
+    .top { display: flex; justify-content: space-between; color: var(--taste-ink-soft); font: 500 12px/16px var(--taste-sans); }
+    .val { margin-top: 6px; display: flex; align-items: baseline; gap: 10px; }
+    .val b { font: 600 24px/30px var(--taste-sans); color: var(--taste-ink); }
+    .up { font: 500 13px/15px var(--taste-sans); color: #006045; }
+    svg { display: block; width: 100%; height: 110px; margin-top: 12px; }
+  </style>
+  <div class="card">
+    <div class="top"><span>Total requests</span><span aria-hidden="true">···</span></div>
+    <div class="val"><b>48.2k</b><span class="up">↗ 9.4%</span></div>
+    <svg viewBox="0 0 360 110" preserveAspectRatio="none" role="img" aria-label="Requests over 24 hours with two spikes">
+      <g stroke="#e9e9e9"><line x1="0" y1="20" x2="360" y2="20"/><line x1="0" y1="55" x2="360" y2="55"/><line x1="0" y1="90" x2="360" y2="90"/></g>
+      <path d="M0 96 L20 94 L34 92 L48 70 L56 95 L90 94 L104 60 L112 96 L150 93 L170 88 L180 95 L220 92 L250 96 L270 30 L280 8 L290 94 L320 90 L334 80 L350 96 L360 94 L360 110 L0 110Z" fill="#056dff" fill-opacity=".07"/>
+      <path d="M0 96 L20 94 L34 92 L48 70 L56 95 L90 94 L104 60 L112 96 L150 93 L170 88 L180 95 L220 92 L250 96 L270 30 L280 8 L290 94 L320 90 L334 80 L350 96 L360 94" fill="none" stroke="#056dff" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</template>
+
+<template id="list" data-name="List · rows split by hairlines, with chevrons" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-canvas); padding: 20px 24px; font-family: var(--taste-sans); letter-spacing: -0.16px; }
+    h5 { margin: 0 0 4px; font: 500 13px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    a { display: flex; align-items: center; gap: 12px; height: 56px; border-bottom: 1px solid var(--taste-line); color: var(--taste-ink); font: 500 14px/21px var(--taste-sans); text-decoration: none; transition: color 200ms var(--taste-ease); }
+    a:hover { color: var(--taste-link); }
+    a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 4px; }
+    a:last-child { border-bottom: 0; }
+    .meta { color: var(--taste-ink-soft); font-weight: 400; }
+    .chev { margin-left: auto; color: var(--taste-ink-soft); }
+    svg { width: 16px; height: 16px; stroke: var(--taste-ink-soft); fill: none; stroke-width: 1.25; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <h5>Routes ›</h5>
+  <a href="#list"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11"/></svg>edge.northwind.dev<span class="chev">›</span></a>
+  <a href="#list"><svg viewBox="0 0 16 16"><path d="M8 2 13.5 8 8 14 2.5 8Z"/></svg><span><span class="meta">Workers / </span>image-resizer</span><span class="chev">›</span></a>
+  <a href="#list"><svg viewBox="0 0 16 16"><path d="M8 2 13.5 8 8 14 2.5 8Z"/></svg>queue-drain<span class="chev">›</span></a>
+</template>
+
+<template id="search" data-name="Input · search with key hints, rest and focus" data-w="520">
+  <style>
+    :host { display: block; background: var(--taste-canvas); padding: 24px; font-family: var(--taste-sans); letter-spacing: -0.13px; }
+    .frame { padding: 4px; border-radius: 12px; background: #f5f5f5; box-shadow: inset 0 0 0 1px var(--taste-line); }
+    label { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 14px; border-radius: var(--taste-radius); background: #fff; box-shadow: var(--taste-ring); transition: box-shadow 250ms cubic-bezier(.4,0,.2,1); }
+    label:focus-within, label.is-focus { box-shadow: 0 0 0 1px #171717, 0 0 0 4px rgb(10 10 10 / .06); }
+    input { flex: 1; border: 0; outline: 0; background: transparent; font: 400 15px/20px var(--taste-sans); color: var(--taste-ink); }
+    input::placeholder { color: #a3a3a3; }
+    input:focus-visible { outline: none; }
+    label:has(input:focus-visible) { box-shadow: 0 0 0 1px #171717, 0 0 0 4px rgb(10 10 10 / .06); }
+    kbd { min-width: 20px; height: 22px; display: inline-grid; place-items: center; padding: 0 5px; border-radius: 5px; font: 500 12px/1 var(--taste-sans); color: var(--taste-ink-label); background: #fff; box-shadow: var(--taste-ring); }
+    svg { width: 16px; height: 16px; stroke: var(--taste-ink-soft); fill: none; stroke-width: 1.5; }
+    .gap { height: 14px; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="frame"><label><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input placeholder="Search routes, keys and logs" aria-label="Search"><kbd>⌘</kbd><kbd>K</kbd></label></div>
+  <div class="gap"></div>
+  <div class="frame"><label class="is-focus"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input value="queue" aria-label="Search, focused"><kbd>esc</kbd></label></div>
+</template>
+
+<template id="motion" data-name="Motion · LED dots breathe across the band" data-w="480" data-h="220">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-ground); padding: 10px; box-sizing: border-box; font-family: var(--taste-sans); }
+    .band { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background: var(--taste-brand); }
+    .dots { position: absolute; inset: -12px; background-image: radial-gradient(rgb(255 255 255 / .55) 0.9px, transparent 1.3px); background-size: 4px 8.5px; opacity: .28;
+      animation: band-dot-pulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .dots.b { animation-delay: -1.1s; background-position: 2px 4px; }
+    .glow { position: absolute; left: 50%; bottom: -90px; width: 300px; height: 150px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #fff6d6, var(--taste-glow) 40%, transparent); filter: blur(6px); }
+    @keyframes band-dot-pulse { 0%, 100% { opacity: .28; transform: translate(0); } 46% { opacity: .9; transform: translate(2px, -1px); } }
+    .paused .dots { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .dots { animation: none; opacity: .5; } }
+    .pause { position: absolute; right: 22px; bottom: 20px; font: 500 12px var(--taste-sans); background: #fff; border: 0; border-radius: 999px; padding: 4px 10px; color: var(--taste-ink); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  </style>
+  <div class="band"><div class="dots"></div><div class="dots b"></div><div class="glow"></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const band = root.querySelector('.band'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    const onClick = () => { const p = band.classList.toggle('paused'); btn.textContent = p ? 'Play' : 'Pause' }
+    btn.addEventListener('click', onClick)
+    return () => btn.removeEventListener('click', onClick)
+  })
+</script>
+
+<template id="application" data-name="Application · account limits card for a key pool" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-canvas); padding: 24px; font-family: var(--taste-sans); letter-spacing: -0.16px; color: var(--taste-ink); }
+    .card { background: #fff; border-radius: 12px; box-shadow: var(--taste-ring); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--taste-line); }
+    h3 { margin: 0; font: 500 16px/24px var(--taste-sans); }
+    .sub { font: 500 12px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+    .row { display: grid; grid-template-columns: 1fr 120px 120px; gap: 16px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--taste-line); }
+    .row:last-child { border-bottom: 0; }
+    .who { font: 500 14px/21px var(--taste-sans); }
+    .state { font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+    .state.low { color: #a65f00; }
+    .m { font: 500 12px/16px var(--taste-sans); color: var(--taste-ink-label); }
+    .bar { margin-top: 6px; height: 6px; border-radius: 3px; background: var(--taste-recessed); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: #009966; }
+    .bar i.low { background: #d18700; }
+    button { height: 32px; padding: 0 12px; border: 0; border-radius: var(--taste-radius); font: 500 13px/20px var(--taste-sans); color: var(--taste-ink); background: #fff; box-shadow: var(--taste-ring); cursor: pointer; transition: background-color 200ms var(--taste-ease); }
+    button:hover { background: #f8f8f8; }
+    button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <div class="card">
+    <header><div><h3>Key pool</h3><div class="sub">3 of 3 keys can take requests</div></div><button type="button">Add key</button></header>
+    <div class="row"><div><div class="who">north-team-01</div><div class="state">Ready</div></div><div><div class="m">Session 22%</div><div class="bar"><i style="width:22%"></i></div></div><div><div class="m">Week 41%</div><div class="bar"><i style="width:41%"></i></div></div></div>
+    <div class="row"><div><div class="who">north-team-02</div><div class="state low">Running low, resets in 38m</div></div><div><div class="m">Session 88%</div><div class="bar"><i class="low" style="width:88%"></i></div></div><div><div class="m">Week 63%</div><div class="bar"><i style="width:63%"></i></div></div></div>
+    <div class="row"><div><div class="who">north-personal</div><div class="state">Ready</div></div><div><div class="m">Session 4%</div><div class="bar"><i style="width:4%"></i></div></div><div><div class="m">Week 12%</div><div class="bar"><i style="width:12%"></i></div></div></div>
+  </div>
+</template>
+</body>
+</html>

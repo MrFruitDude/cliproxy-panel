@@ -1,46 +1,49 @@
 // 登录页配色：左右同底、极简，跟随应用主题（html[data-theme]）。
-// - 浅色（默认，无 data-theme）：与应用浅色主题同一张暖纸底
+// - 浅色（默认，无 data-theme）：与应用浅色主题同一张中性画布底 #fbfbfb
 // - 纯白（data-theme='white'，含 auto 的浅色解析）：纯白底
 // - 深色（data-theme='dark'，含 auto 的深色解析）：纯黑底
 //
 // 组件只消费 --login-* 变量；同时覆盖少量主题 token，让共享组件（复选框等）自动跟随。
 // 色值对比度见 tests/loginPalette.test.ts。
+// 左侧品牌带在所有主题下都是橙色（taste/cloudflare），所以它的墨色是固定值 --login-hero-*。
 
 @mixin login-tokens-light {
   color-scheme: light;
 
-  --login-bg: #faf9f5;
-  --login-dot-color: #1c1917;
-  --login-title: #1c1917;
+  --login-bg: #fbfbfb;
+  --login-dot-color: #171717;
+  --login-title: #171717;
+  --login-hero-ink: #ffffff;
+  --login-hero-dot: rgb(255 255 255 / 0.62);
 
-  --login-text: #1c1917;
-  --login-text-muted: #57534e;
-  --login-text-faint: #8a847e;
+  --login-text: #171717;
+  --login-text-muted: #525252;
+  --login-text-faint: #737373;
 
-  --login-field-bg: rgba(28, 25, 23, 0.025);
+  --login-field-bg: rgba(10, 10, 10, 0.025);
   --login-field-bg-focus: #ffffff;
-  --login-readout-bg: rgba(28, 25, 23, 0.045);
-  --login-border: rgba(28, 25, 23, 0.12);
-  --login-border-hover: rgba(28, 25, 23, 0.24);
-  --login-focus-border: rgba(28, 25, 23, 0.55);
-  --login-focus-ring: rgba(28, 25, 23, 0.07);
-  --login-hover-bg: rgba(28, 25, 23, 0.06);
-  --login-outline: rgba(28, 25, 23, 0.5);
+  --login-readout-bg: rgba(10, 10, 10, 0.045);
+  --login-border: rgba(10, 10, 10, 0.12);
+  --login-border-hover: rgba(10, 10, 10, 0.24);
+  --login-focus-border: rgba(10, 10, 10, 0.55);
+  --login-focus-ring: rgba(10, 10, 10, 0.07);
+  --login-hover-bg: rgba(10, 10, 10, 0.06);
+  --login-outline: rgba(10, 10, 10, 0.5);
 
-  --login-submit-bg: #1c1917;
+  --login-submit-bg: #171717;
   --login-submit-hover: #000000;
-  --login-submit-fg: #fafaf9;
+  --login-submit-fg: #ffffff;
 
-  --login-error: #b3402f;
+  --login-error: #c10007;
 
   --login-dropdown-bg: #ffffff;
-  --login-dropdown-hover: rgba(28, 25, 23, 0.05);
-  --login-dropdown-active: rgba(28, 25, 23, 0.08);
-  --login-dropdown-border: rgba(28, 25, 23, 0.1);
-  --login-dropdown-shadow: 0 16px 36px rgba(28, 25, 23, 0.12);
+  --login-dropdown-hover: rgba(10, 10, 10, 0.05);
+  --login-dropdown-active: rgba(10, 10, 10, 0.08);
+  --login-dropdown-border: rgba(10, 10, 10, 0.1);
+  --login-dropdown-shadow: 0 16px 36px rgba(10, 10, 10, 0.12);
 
-  --login-loader-track: rgba(28, 25, 23, 0.1);
-  --login-loader-bar: #1c1917;
+  --login-loader-track: rgba(10, 10, 10, 0.1);
+  --login-loader-bar: #171717;
 
   // 共享组件 token
   --bg-secondary: var(--login-bg);
@@ -50,9 +53,9 @@
   --text-tertiary: var(--login-text-faint);
   --border-color: var(--login-border);
   --border-hover: var(--login-border-hover);
-  --primary-color: #1c1917;
+  --primary-color: #171717;
   --primary-hover: #000000;
-  --primary-active: #292524;
+  --primary-active: #262626;
   --primary-contrast: #ffffff;
   --shadow: none;
   --shadow-lg: var(--login-dropdown-shadow);
@@ -61,13 +64,15 @@
 @mixin login-tokens-dark {
   color-scheme: dark;
 
-  --login-bg: #000000;
-  --login-dot-color: #e2e8f0;
+  --login-bg: #050505;
+  --login-dot-color: #e5e5e5;
   --login-title: #ffffff;
+  --login-hero-ink: #ffffff;
+  --login-hero-dot: rgb(255 255 255 / 0.62);
 
-  --login-text: #f5f5f4;
+  --login-text: #f5f5f5;
   --login-text-muted: #a3a3a3;
-  --login-text-faint: #6b6b6b;
+  --login-text-faint: #737373;
 
   --login-field-bg: rgba(255, 255, 255, 0.03);
   --login-field-bg-focus: rgba(255, 255, 255, 0.05);
@@ -83,9 +88,9 @@
   --login-submit-hover: #ffffff;
   --login-submit-fg: #0a0a0a;
 
-  --login-error: #f2a59a;
+  --login-error: #ff6467;
 
-  --login-dropdown-bg: #111111;
+  --login-dropdown-bg: #141414;
   --login-dropdown-hover: rgba(255, 255, 255, 0.07);
   --login-dropdown-active: rgba(255, 255, 255, 0.1);
   --login-dropdown-border: rgba(255, 255, 255, 0.1);
@@ -95,7 +100,7 @@
   --login-loader-bar: #f5f5f4;
 
   --bg-secondary: var(--login-bg);
-  --bg-primary: #0e0e0e;
+  --bg-primary: #0f0f0f;
   --text-primary: var(--login-text);
   --text-secondary: var(--login-text-muted);
   --text-tertiary: var(--login-text-faint);

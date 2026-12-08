@@ -12,6 +12,8 @@
 body {
   background-color: var(--bg-secondary);
   color: var(--text-primary);
+  letter-spacing: -0.01em; // Inter, tightened as the dashboard sets it (taste/cloudflare)
+  font-feature-settings: 'cv11', 'ss01';
   transition:
     background-color $transition-normal,
     color $transition-normal;

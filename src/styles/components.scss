@@ -5,41 +5,48 @@
   align-items: center;
   justify-content: center;
   gap: $spacing-sm;
-  border: 1px solid transparent;
+  min-height: 36px;
+  border: 0;
   border-radius: $radius-md;
-  padding: 10px 14px;
-  font-weight: 600;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all $transition-fast;
-  background-color: var(--bg-secondary);
+  transition:
+    background-color var(--dur-hover) var(--ease-out-strong),
+    color var(--dur-hover) var(--ease-out-strong),
+    box-shadow var(--dur-hover) var(--ease-out-strong);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
+  box-shadow: var(--control-ring);
 
+  // The one glossy action (taste/cloudflare, Button).
   &.btn-primary {
     background-color: var(--primary-solid);
     color: var(--primary-contrast, #fff);
-    border-color: var(--primary-solid);
+    box-shadow: var(--cta-shadow);
 
     &:hover {
       background-color: var(--primary-solid-hover);
-      border-color: var(--primary-solid-hover);
     }
   }
 
   &.btn-secondary {
-    background-color: var(--bg-tertiary);
-    border-color: var(--border-color);
+    background-color: var(--bg-primary);
     color: var(--text-primary);
+    box-shadow: var(--control-ring);
 
     &:hover {
-      background-color: var(--bg-hover, var(--bg-tertiary));
-      border-color: var(--border-hover);
+      background-color: var(--bg-quinary);
     }
   }
 
   &.btn-ghost {
     background: transparent;
-    border-color: transparent;
     color: var(--text-secondary);
+    box-shadow: none;
 
     &:hover {
       color: var(--text-primary);
@@ -47,13 +54,14 @@
     }
   }
 
+  // A fixed crimson in both themes, so the white label stays above 6:1.
   &.btn-danger {
-    background-color: var(--danger-color);
-    border-color: var(--danger-color);
+    background-color: #c10007;
     color: #fff;
+    box-shadow: 0 0 0 1px #9f0712;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--danger-color) 88%, #000);
+      background-color: #a50006;
     }
   }
 
@@ -62,29 +70,19 @@
   }
 
   &.btn-sm {
-    padding: 8px 10px;
-    font-size: 14px;
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-  }
-}
-
-[data-theme='dark'] {
-  .btn {
-    color: #fff;
-  }
-
-  .btn.btn-secondary,
-  .btn.btn-ghost {
-    color: #fff;
-  }
-
-  // Fork: the dark primary fill is near-white, so its label takes the contrast colour.
-  .btn.btn-primary {
-    color: var(--primary-contrast);
   }
 }
 
