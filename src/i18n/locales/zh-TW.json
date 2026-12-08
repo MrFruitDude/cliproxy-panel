@@ -223,6 +223,11 @@
     "routing_strategy_fill_first": "fill-first（優先填滿）"
   },
   "auth_files": {
+    "row_ready": "可用",
+    "row_disabled": "已停用",
+    "row_cooling": "冷卻中，約 {{time}} 後恢復",
+    "row_requests": "{{total}} 次請求",
+    "row_requests_failed": "{{total}} 次請求 · {{failed}} 次失敗",
     "sync_catalog_button": "更新模型目錄",
     "sync_catalog_success": "模型目錄已更新，有變更的供應商：{{providers}}",
     "sync_catalog_unchanged": "模型目錄已是最新。",

@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { CardLayoutSwitch } from '@/components/ui/CardLayoutSwitch';
-import type { CardLayout } from '@/components/ui/cardLayout';
 import {
   IconEllipsis,
   IconKey,
@@ -30,8 +28,6 @@ export type AuthFilesToolbarProps = {
   pageSizeInput: string;
   onPageSizeInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onPageSizeCommit: (rawValue: string) => void;
-  layout: CardLayout;
-  onLayoutChange: (layout: CardLayout) => void;
   /** Reload the list (and model-rule summaries). */
   refreshing: boolean;
   refreshDisabled: boolean;
@@ -99,8 +95,6 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
     pageSizeInput,
     onPageSizeInputChange,
     onPageSizeCommit,
-    layout,
-    onLayoutChange,
     refreshing,
     refreshDisabled,
     onRefresh,
@@ -236,10 +230,6 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
                     }
                   }}
                 />
-              </div>
-              <div className={styles.popoverRow}>
-                <span>{t('card_layout.label')}</span>
-                <CardLayoutSwitch value={layout} onChange={onLayoutChange} />
               </div>
             </div>
           )}

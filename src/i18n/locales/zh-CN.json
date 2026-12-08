@@ -223,6 +223,11 @@
     "routing_strategy_fill_first": "fill-first（优先填满）"
   },
   "auth_files": {
+    "row_ready": "可用",
+    "row_disabled": "已停用",
+    "row_cooling": "冷却中，约 {{time}} 后恢复",
+    "row_requests": "{{total}} 次请求",
+    "row_requests_failed": "{{total}} 次请求 · {{failed}} 次失败",
     "sync_catalog_button": "更新模型目录",
     "sync_catalog_success": "模型目录已更新，有变化的提供商：{{providers}}",
     "sync_catalog_unchanged": "模型目录已是最新。",

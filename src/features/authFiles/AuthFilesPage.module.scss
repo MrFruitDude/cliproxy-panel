@@ -100,3 +100,16 @@
     gap: 32px;
   }
 }
+
+.list {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+}
+
+.listSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

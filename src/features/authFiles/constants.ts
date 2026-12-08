@@ -296,3 +296,40 @@ export const isModelExcluded = (
     return pattern.toLowerCase() === modelId.toLowerCase();
   });
 };
+
+const STATUS_TEXT_LIMIT = 140;
+
+/**
+ * Turns a backend status message into one readable line. Upstream errors often arrive as raw
+ * JSON (`{"type":"error","error":{"type":"rate_limit_error","message":"…"}}`); show its
+ * message instead. Plain reason codes such as `credential_quota` are returned as `code` so the
+ * caller can translate them. The full raw text stays available for a tooltip.
+ */
+export function describeAuthFileStatusMessage(raw: string): { text: string; code: string | null } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { text: '', code: null };
+  if (/^[a-z][a-z0-9_]*$/.test(trimmed)) return { text: trimmed, code: trimmed };
+  let text = trimmed;
+  const start = trimmed.indexOf('{');
+  if (start >= 0) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed.slice(start));
+      const pick = (value: unknown): string | null => {
+        if (typeof value === 'string' && value.trim()) return value.trim();
+        if (value && typeof value === 'object') {
+          const record = value as Record<string, unknown>;
+          return pick(record.message) ?? pick(record.error) ?? pick(record.detail);
+        }
+        return null;
+      };
+      text = pick(parsed) ?? trimmed;
+    } catch {
+      /* Not JSON after all; keep the text as it is. */
+    }
+  }
+  text = text.replace(/\s+/g, ' ');
+  return {
+    text: text.length > STATUS_TEXT_LIMIT ? `${text.slice(0, STATUS_TEXT_LIMIT - 1)}…` : text,
+    code: null,
+  };
+}

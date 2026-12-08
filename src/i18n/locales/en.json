@@ -223,6 +223,11 @@
     "routing_strategy_fill_first": "fill-first (prioritize)"
   },
   "auth_files": {
+    "row_ready": "Ready",
+    "row_disabled": "Disabled",
+    "row_cooling": "Cooling down, back in ~{{time}}",
+    "row_requests": "{{total}} requests",
+    "row_requests_failed": "{{total}} requests · {{failed}} failed",
     "sync_catalog_button": "Sync model catalog",
     "sync_catalog_success": "Model catalog synced. Updated providers: {{providers}}",
     "sync_catalog_unchanged": "Model catalog synced. No changes.",
