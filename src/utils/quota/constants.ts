@@ -101,6 +101,8 @@ export const ANTIGRAVITY_REQUEST_HEADERS = {
 export const CLAUDE_PROFILE_URL = 'https://api.anthropic.com/api/oauth/profile';
 
 export const CLAUDE_USAGE_URL = 'https://api.anthropic.com/api/oauth/usage';
+/** Same usage document plus the banked-reset block, so a quota card needs no second read. */
+export const CLAUDE_USAGE_WITH_GRANTS_URL = `${CLAUDE_USAGE_URL}?cedar_ember=1`;
 
 export const CLAUDE_REQUEST_HEADERS = {
   'User-Agent': 'claude-cli/2.1.280 (external, cli)',

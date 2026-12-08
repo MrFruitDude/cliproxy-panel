@@ -8,18 +8,21 @@
  * Data contracts it relies on, all upstream:
  * - authFilesApi.list for accounts, cooldown snapshots and recent request buckets;
  * - useQuotaBatchLoader + useQuotaStore for quota, shared with the Quota page cache;
- * - authFilesApi.resetCooldown for the one write this page makes.
+ * - authFilesApi.resetCooldown, the one write this page makes itself: on request, and on its
+ *   own when a fresh Anthropic read shows a Claude account CLIProxy still cools has room
+ *   again (a reset made in the Claude app never reaches the proxy);
+ * - the Quota page's banked-reset dialog, opened from a Claude row.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { LogIn, RefreshCw, Snowflake, TriangleAlert } from 'lucide-react';
+import { LogIn, RefreshCw, RotateCcw, Snowflake, TriangleAlert } from 'lucide-react';
 import { authFilesApi } from '@/services/api';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useNow } from '@/hooks/useNow';
 import { useAuthStore, useNotificationStore, useQuotaStore } from '@/stores';
-import type { AuthFileItem } from '@/types';
+import type { AuthFileItem, ClaudeQuotaState } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { RECENT_REQUEST_BLOCK_COUNT } from '@/utils/recentRequests';
 import { classifyQuotaFiles } from '@/features/quota/logic';
@@ -35,6 +38,7 @@ import {
   LOW_REMAINING_PERCENT,
   buildOverview,
   hasSpentWindow,
+  hasStaleClaudeCooldown,
   type AccountState,
   type Headline,
   type OverviewAccount,
@@ -44,6 +48,7 @@ import {
   type WindowKind,
 } from './model';
 import { useCountdown } from './useCountdown';
+import { OverviewClaudeReset } from './OverviewClaudeReset';
 
 /** Accounts list refresh: cheap, carries cooldowns and request buckets. */
 const FILES_REFRESH_MS = 60_000;
@@ -83,8 +88,7 @@ const STATE_DOT: Record<AccountState, string> = {
   disabled: 'bg-muted-foreground/30',
 };
 
-const visibleNow = () =>
-  typeof document === 'undefined' || document.visibilityState !== 'hidden';
+const visibleNow = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
 
 export function OverviewPage() {
   const { t } = useTranslation();
@@ -98,6 +102,11 @@ export function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [clearing, setClearing] = useState<string | null>(null);
+  const [resetFor, setResetFor] = useState<string | null>(null);
+  /** When this page first saw each cooldown; only quota read after that may clear it. */
+  const coolingSeenAt = useRef(new Map<string, number>());
+  /** One automatic clear per cooldown sighting, never a loop. */
+  const autoSynced = useRef(new Set<string>());
   const listRequest = useRef(0);
   const lastQuotaLoad = useRef(0);
 
@@ -179,10 +188,7 @@ export function OverviewPage() {
         await loadFiles();
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
-        showNotification(
-          t('overview.cooldown_failed', { name: account.label, message }),
-          'error'
-        );
+        showNotification(t('overview.cooldown_failed', { name: account.label, message }), 'error');
       } finally {
         setClearing(null);
       }
@@ -190,10 +196,55 @@ export function OverviewPage() {
     [loadFiles, showNotification, t]
   );
 
+  // A reset made outside the proxy (the Claude app, claude.ai) never reaches CLIProxy, so
+  // it keeps refusing the account until the old reset time. When this page's own fresh
+  // read shows room in every window, tell CLIProxy by clearing that cooldown.
+  useEffect(() => {
+    const seen = coolingSeenAt.current;
+    const cooling = overview.groups
+      .flatMap((group) => group.accounts)
+      .filter((account) => account.state === 'cooling');
+    const live = new Set(cooling.map((account) => account.key));
+    for (const key of [...seen.keys()]) if (!live.has(key)) seen.delete(key);
+    for (const account of cooling) {
+      if (!seen.has(account.key)) seen.set(account.key, Date.now());
+      const seenAt = seen.get(account.key) as number;
+      const tag = `${account.key}@${seenAt}`;
+      if (autoSynced.current.has(tag) || !account.authIndex) continue;
+      const file = files.find((item) => item.name === account.fileName);
+      const quota = file ? (quotaFor(file, 'claude') as ClaudeQuotaState | undefined) : undefined;
+      const observedAtMs =
+        quota?.status === 'success' && quota.observedAt ? Date.parse(quota.observedAt) : null;
+      if (!hasStaleClaudeCooldown(account, observedAtMs, seenAt)) continue;
+      autoSynced.current.add(tag);
+      const authIndex = account.authIndex;
+      void authFilesApi
+        .resetCooldown(authIndex)
+        .then(() => {
+          showNotification(t('overview.cooldown_synced', { name: account.label }), 'success');
+          return loadFiles();
+        })
+        .catch(() => {
+          // Quiet: the agenthub re-check timer retries, and the row keeps its manual button.
+        });
+    }
+  }, [overview, files, quotaFor, loadFiles, showNotification, t]);
+
+  const resetFile = resetFor
+    ? files.find((file) => getQuotaCacheKey(file) === resetFor)
+    : undefined;
+  const resetAccount = resetFor
+    ? overview.groups.flatMap((group) => group.accounts).find((account) => account.key === resetFor)
+    : undefined;
+  const closeReset = useCallback(() => setResetFor(null), []);
+
   const busy = loading || batchLoading;
 
   return (
-    <div data-obsidian className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-1 pb-16 pt-2 font-sans text-foreground">
+    <div
+      data-obsidian
+      className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-1 pb-16 pt-2 font-sans text-foreground"
+    >
       <HeadlineBlock
         headline={loading && files.length === 0 ? { kind: 'checking' } : overview.headline}
         now={now}
@@ -226,10 +277,21 @@ export function OverviewPage() {
             format={format}
             clearing={clearing}
             onClearCooldown={clearCooldown}
+            onUseReset={(account) => setResetFor(account.key)}
             onSignIn={() => navigate('/oauth')}
             onDetails={() => navigate('/auth-files')}
           />
         ))
+      )}
+
+      {resetFile && resetAccount && (
+        <OverviewClaudeReset
+          key={resetAccount.key}
+          file={resetFile}
+          name={resetAccount.label}
+          onClose={closeReset}
+          onRefresh={() => void refreshAll()}
+        />
       )}
     </div>
   );
@@ -341,7 +403,9 @@ function HeadlineBlock({
       {(detail || (busy && headline.kind !== 'checking')) && (
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-0.5">
           {detail ? (
-            <p className="text-pretty text-[14px] leading-[21px] text-[var(--text-secondary)]">{detail}</p>
+            <p className="text-pretty text-[14px] leading-[21px] text-[var(--text-secondary)]">
+              {detail}
+            </p>
           ) : (
             <span />
           )}
@@ -397,6 +461,7 @@ function ProviderSection({
   format,
   clearing,
   onClearCooldown,
+  onUseReset,
   onSignIn,
   onDetails,
 }: {
@@ -405,6 +470,7 @@ function ProviderSection({
   format: Format;
   clearing: string | null;
   onClearCooldown: (account: OverviewAccount) => void;
+  onUseReset: (account: OverviewAccount) => void;
   onSignIn: () => void;
   onDetails: () => void;
 }) {
@@ -449,6 +515,7 @@ function ProviderSection({
               format={format}
               clearing={clearing === account.key}
               onClearCooldown={() => onClearCooldown(account)}
+              onUseReset={() => onUseReset(account)}
               onSignIn={onSignIn}
               onDetails={onDetails}
             />
@@ -466,6 +533,7 @@ function AccountRow({
   format,
   clearing,
   onClearCooldown,
+  onUseReset,
   onSignIn,
   onDetails,
 }: {
@@ -475,6 +543,7 @@ function AccountRow({
   format: Format;
   clearing: boolean;
   onClearCooldown: () => void;
+  onUseReset: () => void;
   onSignIn: () => void;
   onDetails: () => void;
 }) {
@@ -505,11 +574,17 @@ function AccountRow({
         />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em]" title={account.label}>
+            <span
+              className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em]"
+              title={account.label}
+            >
               {account.label}
             </span>
             {account.plan && (
-              <Badge variant="outline" className="h-5 border-border px-1.5 text-[11px] text-muted-foreground">
+              <Badge
+                variant="outline"
+                className="h-5 border-border px-1.5 text-[11px] text-muted-foreground"
+              >
                 {account.plan}
               </Badge>
             )}
@@ -534,6 +609,14 @@ function AccountRow({
             {t('overview.action_clear_cooldown')}
           </Button>
         )}
+        {account.quotaType === 'claude' &&
+          account.authIndex &&
+          (account.state === 'out' || (account.state === 'cooling' && hasSpentWindow(account))) && (
+            <Button size="sm" variant="ghost" onClick={onUseReset}>
+              <RotateCcw />
+              {t('overview.action_use_reset')}
+            </Button>
+          )}
         {account.state === 'signin' && (
           <Button size="sm" variant="outline" onClick={onSignIn}>
             <LogIn />
@@ -561,8 +644,7 @@ function StateLine({
   format: Format;
 }) {
   const { t } = useTranslation();
-  const time =
-    account.recoversAtMs !== null ? format.countdown(account.recoversAtMs - now) : null;
+  const time = account.recoversAtMs !== null ? format.countdown(account.recoversAtMs - now) : null;
   const text = (() => {
     switch (account.state) {
       case 'out':
@@ -712,7 +794,10 @@ function LoadingGroups() {
           <Skeleton className="h-5 w-28" />
           <div className="overflow-hidden rounded-xl bg-card shadow-ring">
             {Array.from({ length: rows }, (_, index) => (
-              <div key={index} className="flex items-center gap-6 border-t border-border px-5 py-5 first:border-t-0">
+              <div
+                key={index}
+                className="flex items-center gap-6 border-t border-border px-5 py-5 first:border-t-0"
+              >
                 <Skeleton className="h-4 w-56" />
                 <Skeleton className="h-2 flex-1" />
                 <Skeleton className="h-2 flex-1" />

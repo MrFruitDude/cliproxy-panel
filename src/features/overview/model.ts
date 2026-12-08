@@ -322,6 +322,35 @@ export function buildAccount(
   return { ...account, state: lowest < LOW_REMAINING_PERCENT ? 'low' : 'ready' };
 }
 
+/** Same bar as the agenthub cooldown re-check: 99.5% used still counts as spent. */
+export const STALE_COOLDOWN_MIN_REMAINING = 0.5;
+
+/**
+ * True when CLIProxy still holds a cooldown for a Claude account that Anthropic, read
+ * fresh by this page, says has room in every window. That happens after a reset made
+ * outside the proxy (the Claude app, claude.ai): nothing tells CLIProxy, so it keeps
+ * refusing the account until the old reset time. `observedAtMs` must come from a quota
+ * read that started at or after `freshSinceMs`, so a cached read from before the
+ * cooldown began can never clear it.
+ */
+export function hasStaleClaudeCooldown(
+  account: OverviewAccount,
+  observedAtMs: number | null,
+  freshSinceMs: number
+): boolean {
+  if (account.quotaType !== 'claude' || account.state !== 'cooling' || !account.authIndex) {
+    return false;
+  }
+  if (observedAtMs === null || !Number.isFinite(observedAtMs) || observedAtMs < freshSinceMs) {
+    return false;
+  }
+  const measured = account.windows.filter((window) => window.remaining !== null);
+  return (
+    measured.length > 0 &&
+    measured.every((window) => (window.remaining as number) >= STALE_COOLDOWN_MIN_REMAINING)
+  );
+}
+
 /** True when some quota window is fully used, so clearing a cooldown cannot help. */
 export const hasSpentWindow = (account: OverviewAccount) =>
   account.windows.some((window) => window.remaining !== null && window.remaining <= 0);

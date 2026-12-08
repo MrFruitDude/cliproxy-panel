@@ -74,6 +74,8 @@ type Props = ChoiceProps & {
   pendingGrantId?: string;
   message: string;
   name: string;
+  /** Offered after a failed grant read; reading never spends a reset. */
+  onRetryRead?: () => void;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -124,7 +126,22 @@ export function ClaudeResetGrantDialog(props: Props) {
       ) : (
         <ClaudeResetGrantChoices {...props} />
       )}
-      {props.message && <p role="status">{t(`claude_reset.${props.message}`)}</p>}
+      {props.message && (
+        <p role="status" className={styles.message}>
+          <span>{t(`claude_reset.${props.message}`)}</span>
+          {props.onRetryRead &&
+            (props.message === 'read_error' || props.message === 'rate_limited') && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={props.onRetryRead}
+                disabled={props.busy}
+              >
+                {t('claude_reset.read_again')}
+              </Button>
+            )}
+        </p>
+      )}
     </Modal>
   );
 }

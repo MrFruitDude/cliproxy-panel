@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import {
+  createResetGrantPrimer,
   createResetGrantReader,
+  PRIMED_RESET_GRANT_MAX_AGE_MS,
   scheduleResetGrantRead,
   RESET_GRANT_READ_DELAY_MS,
 } from '../src/features/quota/providers/claude/resetGrantReads';
@@ -98,4 +100,40 @@ test('failed reads are released without automatic retry', async () => {
   expect(calls).toBe(1);
   await expect(read('a')).rejects.toThrow('rate limited');
   expect(calls).toBe(2);
+});
+
+test('a grant block from the quota read stands in for one card read, then expires', async () => {
+  let revision = 1;
+  let now = 1_000;
+  const primer = createResetGrantPrimer({ revision: () => revision, now: () => now });
+  const block = { eligible: true, grants: [] };
+  let reads = 0;
+  const read = createResetGrantReader({
+    revision: () => revision,
+    read: async () => {
+      reads += 1;
+      return status;
+    },
+    primed: (authIndex) => primer.take(authIndex),
+  });
+
+  primer.prime('a', block);
+  expect((await read('a')).eligible).toBe(true);
+  expect(reads).toBe(0);
+  await read('a'); // Taken once: the next card read goes to the network.
+  expect(reads).toBe(1);
+
+  primer.prime('a', block);
+  now += PRIMED_RESET_GRANT_MAX_AGE_MS + 1;
+  await read('a');
+  expect(reads).toBe(2);
+
+  primer.prime('a', block);
+  revision = 2; // A replaced connection never reuses the old session's block.
+  await read('a');
+  expect(reads).toBe(3);
+
+  primer.prime('a', { not: 'a grant block' });
+  await read('a');
+  expect(reads).toBe(4);
 });

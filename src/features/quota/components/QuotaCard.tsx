@@ -275,6 +275,7 @@ export function QuotaCard(props: QuotaCardProps) {
           pendingGrantId={claudeReset.pendingGrantId}
           message={claudeReset.message}
           name={displayName}
+          onRetryRead={claudeReset.retryRead}
           onConfirm={() => void claudeReset.confirm()}
           onClose={claudeReset.closeDialog}
         />
