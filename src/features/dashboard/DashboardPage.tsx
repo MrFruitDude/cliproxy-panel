@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/Tooltip';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { QuotaWindowsSection } from './components/QuotaWindowsSection';
 import { useAuthStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { formatCompactNumber, formatDateValue, formatPercent } from '@/utils/format';
@@ -213,6 +214,8 @@ export function DashboardPage() {
           <ThroughputChart traffic={traffic} />
         </div>
       </section>
+
+      <QuotaWindowsSection />
 
       {/* ---------- Providers ---------- */}
       <section className={styles.section} ref={fleetRef}>

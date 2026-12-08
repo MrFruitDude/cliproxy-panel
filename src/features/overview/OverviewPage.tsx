@@ -17,8 +17,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { LogIn, RefreshCw, RotateCcw, Snowflake, TriangleAlert } from 'lucide-react';
+import { ChevronRight, Download, FolderCog, RefreshCw, Snowflake } from 'lucide-react';
 import { authFilesApi } from '@/services/api';
+import { Sheet } from '@/components/ui/Sheet';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
+import { Button as UiButton } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { getAuthFileIcon } from '@/features/authFiles/constants';
+import { downloadAuthFiles } from '@/features/authFiles/downloadActions';
+import { QuotaCard } from '@/features/quota/components/QuotaCard';
+import { QUOTA_ADAPTERS, type QuotaCardState } from '@/features/quota/providers';
+import { useQuotaActions } from '@/features/quota/hooks/useQuotaActions';
+import { useThemeStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useNow } from '@/hooks/useNow';
 import { useAuthStore, useNotificationStore, useQuotaStore } from '@/stores';
@@ -28,27 +38,23 @@ import { RECENT_REQUEST_BLOCK_COUNT } from '@/utils/recentRequests';
 import { classifyQuotaFiles } from '@/features/quota/logic';
 import { useQuotaBatchLoader } from '@/features/quota/hooks/useQuotaBatchLoader';
 import type { QuotaProviderType } from '@/features/quota/providers/types';
-import { Badge } from '@/components/obsidian/badge';
 import { Button } from '@/components/obsidian/button';
 import { Skeleton } from '@/components/obsidian/skeleton';
-import { SegmentMeter, type MeterTone } from '@/components/obsidian/segment-meter';
 import { ActivityBars, type ActivitySlot } from '@/components/obsidian/activity-bars';
 import { cn } from '@/lib/utils';
 import {
-  LOW_REMAINING_PERCENT,
   buildOverview,
   hasSpentWindow,
   hasStaleClaudeCooldown,
+  isUsable,
   type AccountState,
   type Headline,
   type OverviewAccount,
   type OverviewWindow,
   type ProviderGroup,
   type QuotaLike,
-  type WindowKind,
 } from './model';
 import { useCountdown } from './useCountdown';
-import { OverviewClaudeReset } from './OverviewClaudeReset';
 
 /** Accounts list refresh: cheap, carries cooldowns and request buckets. */
 const FILES_REFRESH_MS = 60_000;
@@ -68,13 +74,17 @@ const QUOTA_KEYS: Record<QuotaProviderType, keyof ReturnType<typeof useQuotaStor
   xai: 'xaiQuota',
 };
 
-const toneFor = (remaining: number | null): MeterTone => {
-  if (remaining === null) return 'none';
-  if (remaining <= 0) return 'down';
-  if (remaining < LOW_REMAINING_PERCENT) return 'down';
-  if (remaining < 35) return 'degraded';
-  return 'up';
-};
+/** The window with the least room, which is what a row summarises. */
+const tightestWindow = (account: OverviewAccount): OverviewWindow | null =>
+  account.windows
+    .filter((window) => window.remaining !== null)
+    .reduce<OverviewWindow | null>(
+      (lowest, window) =>
+        lowest === null || (window.remaining as number) < (lowest.remaining as number)
+          ? window
+          : lowest,
+      null
+    );
 
 const STATE_DOT: Record<AccountState, string> = {
   ready: 'bg-status-up',
@@ -102,7 +112,14 @@ export function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [clearing, setClearing] = useState<string | null>(null);
-  const [resetFor, setResetFor] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
+  const {
+    resettingQuotaName,
+    refreshQuota: refreshOneQuota,
+    resetQuota,
+  } = useQuotaActions(connectionStatus !== 'connected');
   /** When this page first saw each cooldown; only quota read after that may clear it. */
   const coolingSeenAt = useRef(new Map<string, number>());
   /** One automatic clear per cooldown sighting, never a loop. */
@@ -230,228 +247,247 @@ export function OverviewPage() {
     }
   }, [overview, files, quotaFor, loadFiles, showNotification, t]);
 
-  const resetFile = resetFor
-    ? files.find((file) => getQuotaCacheKey(file) === resetFor)
+  const accounts = overview.groups.flatMap((group) => group.accounts);
+  const selected = selectedKey
+    ? accounts.find((account) => account.key === selectedKey)
     : undefined;
-  const resetAccount = resetFor
-    ? overview.groups.flatMap((group) => group.accounts).find((account) => account.key === resetFor)
-    : undefined;
-  const closeReset = useCallback(() => setResetFor(null), []);
+  const selectedFile = selected ? files.find((file) => file.name === selected.fileName) : undefined;
+  const closeSheet = useCallback(() => setSelectedKey(null), []);
+
+  const setEnabled = useCallback(
+    async (file: AuthFileItem, enabled: boolean) => {
+      setStatusBusy(true);
+      try {
+        const authIndex = String(file.authIndex ?? '').trim() || undefined;
+        await authFilesApi.setStatus(file.name, !enabled, authIndex);
+        showNotification(
+          t(enabled ? 'auth_files.status_enabled_success' : 'auth_files.status_disabled_success', {
+            name: file.name,
+          }),
+          'success'
+        );
+        await loadFiles();
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : '';
+        showNotification(`${t('notification.update_failed')}: ${message}`, 'error');
+      } finally {
+        setStatusBusy(false);
+      }
+    },
+    [loadFiles, showNotification, t]
+  );
+
+  const download = useCallback(
+    async (file: AuthFileItem) => {
+      try {
+        await downloadAuthFiles([file.name]);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : '';
+        showNotification(`${t('notification.download_failed')}: ${message}`, 'error');
+      }
+    },
+    [showNotification, t]
+  );
 
   const busy = loading || batchLoading;
+  const headline =
+    loading && files.length === 0 ? ({ kind: 'checking' } as Headline) : overview.headline;
 
   return (
-    <div
-      data-obsidian
-      className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-1 pb-16 pt-2 font-sans text-foreground"
-    >
-      <HeadlineBlock
-        headline={loading && files.length === 0 ? { kind: 'checking' } : overview.headline}
-        now={now}
-        format={format}
-        busy={busy}
-        onAddAccount={() => navigate('/oauth')}
-        groups={overview.groups}
-      />
+    <div data-obsidian className="flex w-full flex-col font-sans text-foreground">
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-9">
+        <PageHeader
+          title={t('nav.overview')}
+          description={
+            <StatusSentence
+              headline={headline}
+              usable={accounts.filter((account) => isUsable(account)).length}
+              enabled={accounts.filter((account) => account.state !== 'disabled').length}
+              now={now}
+              format={format}
+              busy={busy}
+            />
+          }
+          actions={
+            <>
+              <UiButton variant="ghost" size="sm" onClick={() => navigate('/auth-files')}>
+                {t('overview.manage_files')}
+              </UiButton>
+              <UiButton size="sm" onClick={() => navigate('/oauth')}>
+                {t('overview.add_account')}
+              </UiButton>
+            </>
+          }
+        />
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-lg border border-status-down/30 bg-status-down/10 px-4 py-3 text-[13px] text-status-down"
-        >
-          <span>{t('overview.load_failed', { message: error })}</span>
-          <Button size="sm" variant="outline" onClick={() => void refreshAll()}>
-            {t('overview.retry')}
-          </Button>
-        </div>
-      )}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-4 rounded-xl bg-card px-4 py-3 text-[13px] text-status-down shadow-ring"
+          >
+            <span>{t('overview.load_failed', { message: error })}</span>
+            <Button size="sm" variant="outline" onClick={() => void refreshAll()}>
+              {t('overview.retry')}
+            </Button>
+          </div>
+        )}
 
-      {loading && files.length === 0 ? (
-        <LoadingGroups />
-      ) : (
-        overview.groups.map((group) => (
-          <ProviderSection
-            key={group.provider}
-            group={group}
+        {loading && files.length === 0 ? (
+          <LoadingGroups />
+        ) : (
+          overview.groups.map((group) => (
+            <ProviderSection
+              key={group.provider}
+              group={group}
+              now={now}
+              format={format}
+              selectedKey={selectedKey}
+              onOpen={(account) => setSelectedKey(account.key)}
+            />
+          ))
+        )}
+      </div>
+
+      <Sheet
+        open={Boolean(selected && selectedFile)}
+        onClose={closeSheet}
+        size="md"
+        title={selected?.label}
+        description={
+          selected
+            ? [providerName(selected, overview.groups), selected.plan].filter(Boolean).join(' · ')
+            : undefined
+        }
+        viewKey={selectedKey ?? undefined}
+        footer={
+          selected && selectedFile ? (
+            <div className="flex w-full items-center justify-between gap-3">
+              <div className="flex items-center gap-1">
+                <UiButton variant="ghost" size="sm" onClick={() => void download(selectedFile)}>
+                  <Download size={15} aria-hidden />
+                  {t('auth_files.download_button')}
+                </UiButton>
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    navigate(`/auth-files?search=${encodeURIComponent(selectedFile.name)}`)
+                  }
+                >
+                  <FolderCog size={15} aria-hidden />
+                  {t('overview.manage_file')}
+                </UiButton>
+              </div>
+              <ToggleSwitch
+                checked={!selectedFile.disabled}
+                disabled={statusBusy}
+                onChange={(value) => void setEnabled(selectedFile, value)}
+                label={
+                  <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                    {t('overview.enabled')}
+                  </span>
+                }
+                labelPosition="left"
+              />
+            </div>
+          ) : undefined
+        }
+      >
+        {selected && selectedFile && (
+          <AccountDetail
+            account={selected}
+            file={selectedFile}
             now={now}
             format={format}
-            clearing={clearing}
-            onClearCooldown={clearCooldown}
-            onUseReset={(account) => setResetFor(account.key)}
-            onSignIn={() => navigate('/oauth')}
-            onDetails={() => navigate('/auth-files')}
+            clearing={clearing === selected.key}
+            onClearCooldown={() => void clearCooldown(selected)}
+            quota={
+              selected.quotaType
+                ? (quotaFor(selectedFile, selected.quotaType) as QuotaCardState | undefined)
+                : undefined
+            }
+            resolvedTheme={resolvedTheme}
+            resetting={resettingQuotaName === getQuotaCacheKey(selectedFile)}
+            canRefresh={connectionStatus === 'connected' && !selectedFile.disabled}
+            onRefresh={() =>
+              selected.quotaType &&
+              void refreshOneQuota(selectedFile, QUOTA_ADAPTERS[selected.quotaType])
+            }
+            onReset={() =>
+              selected.quotaType && resetQuota(selectedFile, QUOTA_ADAPTERS[selected.quotaType])
+            }
           />
-        ))
-      )}
-
-      {resetFile && resetAccount && (
-        <OverviewClaudeReset
-          key={resetAccount.key}
-          file={resetFile}
-          name={resetAccount.label}
-          onClose={closeReset}
-          onRefresh={() => void refreshAll()}
-        />
-      )}
+        )}
+      </Sheet>
     </div>
   );
 }
 
+const providerName = (account: OverviewAccount, groups: ProviderGroup[]) =>
+  groups.find((group) => group.provider === account.provider)?.label ?? account.provider;
+
 type Format = ReturnType<typeof useCountdown>;
 
-function HeadlineBlock({
+/** The one sentence at the top: can agents run, and when does the next account come back. */
+function StatusSentence({
   headline,
+  usable,
+  enabled,
   now,
   format,
   busy,
-  onAddAccount,
-  groups,
 }: {
   headline: Headline;
+  usable: number;
+  enabled: number;
   now: number;
   format: Format;
   busy: boolean;
-  onAddAccount: () => void;
-  groups: ProviderGroup[];
 }) {
   const { t } = useTranslation();
   const until = (ms: number | null) => (ms === null ? null : format.countdown(ms - now));
-
-  let title: string;
-  let detail: string;
-  let tone: 'up' | 'degraded' | 'down' | 'none';
+  let lead = '';
+  let rest = '';
   switch (headline.kind) {
     case 'empty':
-      title = t('overview.title_empty');
-      detail = t('overview.sub_empty');
-      tone = 'none';
+      lead = t('overview.title_empty');
+      rest = t('overview.sub_empty');
       break;
     case 'checking':
-      title = t('overview.title_checking');
-      detail = '';
-      tone = 'none';
+      lead = t('overview.title_checking');
       break;
     case 'ready':
-      title = t('overview.title_ready');
-      detail = t('overview.sub_ready', { usable: headline.usable, enabled: headline.enabled });
-      tone = 'up';
+      lead = t('overview.lede_ready', { usable, enabled });
       break;
     case 'partial': {
       const time = until(headline.recoversAtMs);
-      title = t('overview.title_partial', {
-        providers: format.list(headline.blocked.map((group) => group.label)),
-      });
-      detail = time ? t('overview.sub_partial_time', { time }) : t('overview.sub_partial');
-      tone = 'degraded';
+      lead = t('overview.lede_ready', { usable, enabled });
+      rest = time
+        ? t('overview.lede_back', {
+            providers: format.list(headline.blocked.map((group) => group.label)),
+            time,
+          })
+        : '';
       break;
     }
     case 'blocked': {
       const time = until(headline.recoversAtMs);
-      title = t('overview.title_blocked');
-      detail = time ? t('overview.sub_blocked_time', { time }) : t('overview.sub_blocked');
-      tone = 'down';
+      lead = t('overview.title_blocked');
+      rest = time ? t('overview.sub_blocked_time', { time }) : '';
       break;
     }
   }
-
-  // The brand band is orange while agents can run (or nothing is known yet). When some or
-  // all accounts are blocked it turns ink, so brand orange never stands in for a warning.
-  const bandTone = tone === 'degraded' || tone === 'down' ? tone : 'brand';
-
   return (
-    <header className="flex flex-col gap-5 pt-2">
-      <div
-        className="brand-band flex min-h-[188px] flex-col items-center justify-center gap-6 px-6 py-11 text-center"
-        data-tone={bandTone}
-      >
-        <h1
-          aria-live="polite"
-          className="flex max-w-[22ch] items-center gap-3.5 text-balance text-[clamp(30px,4vw,48px)] font-medium leading-[1.02] tracking-[-0.025em]"
-        >
-          <span aria-hidden className="relative grid size-3 shrink-0 place-items-center">
-            {(tone === 'down' || tone === 'degraded') && (
-              <span
-                className={cn(
-                  'obsidian-ping absolute inset-0 rounded-full',
-                  tone === 'down' ? 'bg-status-down' : 'bg-status-degraded'
-                )}
-              />
-            )}
-            <span
-              className={cn(
-                'size-2.5 rounded-full',
-                tone === 'up' && 'bg-white',
-                tone === 'degraded' && 'bg-status-degraded',
-                tone === 'down' && 'bg-status-down',
-                tone === 'none' && 'obsidian-pulse bg-white/70'
-              )}
-            />
-          </span>
-          {title}
-        </h1>
-        {headline.kind === 'empty' && (
-          <button
-            type="button"
-            onClick={onAddAccount}
-            className="h-11 rounded-full bg-white px-6 text-[15px] font-medium text-[#171717] outline-none transition-colors duration-200 hover:bg-[#fdf0e8] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--band-bg)]"
-          >
-            {t('overview.add_account')}
-          </button>
-        )}
-      </div>
-
-      {(detail || (busy && headline.kind !== 'checking')) && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-0.5">
-          {detail ? (
-            <p className="text-pretty text-[14px] leading-[21px] text-[var(--text-secondary)]">
-              {detail}
-            </p>
-          ) : (
-            <span />
-          )}
-          {busy && headline.kind !== 'checking' && (
-            <span className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
-              <RefreshCw aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
-              {t('overview.refreshing')}
-            </span>
-          )}
-        </div>
+    <span aria-live="polite" className="inline-flex flex-wrap items-center gap-x-1.5">
+      <span className="font-medium text-foreground">{lead}</span>
+      {rest && <span>{rest}</span>}
+      {busy && headline.kind !== 'checking' && (
+        <RefreshCw
+          aria-label={t('overview.refreshing')}
+          className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"
+        />
       )}
-
-      {groups.length > 0 && (
-        <nav aria-label={t('overview.providers_label')} className="flex flex-wrap gap-2">
-          {groups.map((group) => {
-            const state =
-              group.enabled === 0
-                ? 'bg-muted-foreground/30'
-                : group.usable === 0
-                  ? 'bg-status-down'
-                  : group.usable < group.enabled
-                    ? 'bg-status-degraded'
-                    : 'bg-status-up';
-            return (
-              <a
-                key={group.provider}
-                href={`#provider-${group.provider}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  document
-                    .getElementById(`provider-${group.provider}`)
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex h-8 items-center gap-2 rounded-lg bg-card px-3 text-[13px] font-medium text-foreground shadow-ring outline-none transition-colors duration-200 hover:bg-[var(--bg-quinary)] focus-visible:ring-2 focus-visible:ring-foreground"
-              >
-                <span aria-hidden className={cn('size-1.5 rounded-full', state)} />
-                {group.label}
-                <span className="tabular-nums text-muted-foreground">
-                  {group.usable}/{group.enabled}
-                </span>
-              </a>
-            );
-          })}
-        </nav>
-      )}
-    </header>
+    </span>
   );
 }
 
@@ -459,178 +495,184 @@ function ProviderSection({
   group,
   now,
   format,
-  clearing,
-  onClearCooldown,
-  onUseReset,
-  onSignIn,
-  onDetails,
+  selectedKey,
+  onOpen,
 }: {
   group: ProviderGroup;
   now: number;
   format: Format;
-  clearing: string | null;
-  onClearCooldown: (account: OverviewAccount) => void;
-  onUseReset: (account: OverviewAccount) => void;
-  onSignIn: () => void;
-  onDetails: () => void;
+  selectedKey: string | null;
+  onOpen: (account: OverviewAccount) => void;
 }) {
   const { t } = useTranslation();
   const headingId = `provider-${group.provider}-heading`;
-  const hasWindows = group.accounts.some((account) => account.windows.length > 0);
-
   return (
-    <section id={`provider-${group.provider}`} aria-labelledby={headingId} className="scroll-mt-6">
-      <div className="mb-3 flex items-baseline justify-between gap-4 px-0.5">
-        <h2 id={headingId} className="text-[16px] font-medium leading-6 tracking-[-0.01em]">
+    <section id={`provider-${group.provider}`} aria-labelledby={headingId}>
+      <div className="mb-2 flex items-baseline justify-between gap-4 px-1 text-[13px] font-medium text-muted-foreground">
+        <h2 id={headingId} className="text-[13px] font-medium">
           {group.label}
         </h2>
-        <span className="text-[12px] font-medium tabular-nums text-muted-foreground">
+        <span className="tabular-nums">
           {t('overview.provider_ready', { usable: group.usable, enabled: group.enabled })}
         </span>
       </div>
-
-      <div className="@container overflow-hidden rounded-xl bg-card shadow-ring">
-        <div
-          aria-hidden
-          className={cn(
-            'hidden gap-6 border-b border-border px-5 py-2.5 text-[12px] font-medium text-muted-foreground @[900px]:grid',
-            hasWindows
-              ? 'grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_8.5rem]'
-              : 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_8.5rem]'
-          )}
-        >
-          <span>{t('overview.col_account')}</span>
-          {hasWindows && <span>{t('overview.window_session')}</span>}
-          {hasWindows && <span>{t('overview.window_weekly')}</span>}
-          <span>{t('overview.col_requests')}</span>
-          <span />
-        </div>
-        <ul className="flex flex-col">
-          {group.accounts.map((account) => (
-            <AccountRow
-              key={account.key}
-              account={account}
-              showWindows={hasWindows}
-              now={now}
-              format={format}
-              clearing={clearing === account.key}
-              onClearCooldown={() => onClearCooldown(account)}
-              onUseReset={() => onUseReset(account)}
-              onSignIn={onSignIn}
-              onDetails={onDetails}
-            />
-          ))}
-        </ul>
-      </div>
+      <ul className="overflow-hidden rounded-xl bg-card shadow-ring">
+        {group.accounts.map((account) => (
+          <AccountRow
+            key={account.key}
+            account={account}
+            now={now}
+            format={format}
+            selected={selectedKey === account.key}
+            onOpen={() => onOpen(account)}
+          />
+        ))}
+      </ul>
     </section>
   );
 }
 
 function AccountRow({
   account,
-  showWindows,
+  now,
+  format,
+  selected,
+  onOpen,
+}: {
+  account: OverviewAccount;
+  now: number;
+  format: Format;
+  selected: boolean;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
+  const icon = getAuthFileIcon(account.quotaType ?? account.provider, resolvedTheme);
+  const window = tightestWindow(account);
+  const used = window ? Math.round(100 - (window.remaining as number)) : null;
+  const full = used !== null && window !== null && (window.remaining as number) <= 0;
+
+  return (
+    <li className="border-t border-border first:border-t-0">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className={cn(
+          'grid w-full grid-cols-[28px_minmax(0,1fr)_auto_14px] items-center gap-3.5 px-[18px] py-3.5 text-left outline-none transition-colors duration-200',
+          'hover:bg-[var(--bg-quinary)] focus-visible:bg-[var(--bg-quinary)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/20',
+          selected && 'bg-[var(--bg-quinary)]',
+          account.state === 'disabled' && 'opacity-55'
+        )}
+      >
+        <span className="grid size-7 place-items-center rounded-md bg-[var(--bg-tertiary)]">
+          {icon ? <img src={icon} alt="" className="size-4" /> : null}
+        </span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate text-[14px] font-medium" title={account.label}>
+            {account.label}
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              aria-hidden
+              className={cn('size-1.5 shrink-0 rounded-full', STATE_DOT[account.state])}
+            />
+            <StateLine account={account} now={now} format={format} />
+          </span>
+        </span>
+        <span className="hidden w-[140px] flex-col gap-1.5 text-right text-[12px] text-muted-foreground sm:flex">
+          {window && used !== null ? (
+            <>
+              <span className="tabular-nums">
+                {t(`overview.window_${window.kind}`)} {used}%
+              </span>
+              <span className="block h-1 overflow-hidden rounded-full bg-[var(--bg-hover)]">
+                <span
+                  className={cn(
+                    'block h-full rounded-full',
+                    full ? 'bg-status-down' : 'bg-foreground'
+                  )}
+                  style={{ width: `${Math.max(used, 0)}%` }}
+                />
+              </span>
+            </>
+          ) : null}
+        </span>
+        <ChevronRight aria-hidden className="size-4 text-muted-foreground/60" />
+      </button>
+    </li>
+  );
+}
+
+/** Everything about one account: status, limits and resets (the Quota card), requests. */
+function AccountDetail({
+  account,
+  file,
   now,
   format,
   clearing,
   onClearCooldown,
-  onUseReset,
-  onSignIn,
-  onDetails,
+  quota,
+  resolvedTheme,
+  resetting,
+  canRefresh,
+  onRefresh,
+  onReset,
 }: {
   account: OverviewAccount;
-  showWindows: boolean;
+  file: AuthFileItem;
   now: number;
   format: Format;
   clearing: boolean;
   onClearCooldown: () => void;
-  onUseReset: () => void;
-  onSignIn: () => void;
-  onDetails: () => void;
+  quota: QuotaCardState | undefined;
+  resolvedTheme: ReturnType<typeof useThemeStore.getState>['resolvedTheme'];
+  resetting: boolean;
+  canRefresh: boolean;
+  onRefresh: () => void;
+  onReset: () => void;
 }) {
   const { t } = useTranslation();
-  const windowOf = (kind: WindowKind) => account.windows.find((window) => window.kind === kind);
-  const dimmed = account.state === 'disabled';
-
+  const canClear = account.state === 'cooling' && account.authIndex && !hasSpentWindow(account);
   return (
-    <li
-      className={cn(
-        'grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border px-5 py-4 first:border-t-0',
-        '@[640px]:grid-cols-2',
-        showWindows
-          ? '@[900px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_8.5rem]'
-          : '@[900px]:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_8.5rem]',
-        '@[900px]:items-center',
-        dimmed && 'opacity-55'
-      )}
-    >
-      <div className="flex min-w-0 items-start gap-3 @[640px]:col-span-2 @[900px]:col-span-1">
-        <span
-          aria-hidden
-          className={cn(
-            'mt-[7px] size-2 shrink-0 rounded-full',
-            STATE_DOT[account.state],
-            account.state === 'checking' && 'obsidian-pulse'
-          )}
-        />
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span
-              className="min-w-0 truncate text-[14px] font-medium tracking-[-0.01em]"
-              title={account.label}
-            >
-              {account.label}
-            </span>
-            {account.plan && (
-              <Badge
-                variant="outline"
-                className="h-5 border-border px-1.5 text-[11px] text-muted-foreground"
-              >
-                {account.plan}
-              </Badge>
-            )}
-          </div>
+    <div data-obsidian className="flex flex-col gap-7 font-sans text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[var(--bg-quinary)] px-4 py-3">
+        <span className="flex items-center gap-2 text-[14px]">
+          <span aria-hidden className={cn('size-2 rounded-full', STATE_DOT[account.state])} />
           <StateLine account={account} now={now} format={format} />
-        </div>
-      </div>
-
-      {showWindows && (
-        <>
-          <WindowCell kind="session" window={windowOf('session')} now={now} format={format} />
-          <WindowCell kind="weekly" window={windowOf('weekly')} now={now} format={format} />
-        </>
-      )}
-
-      <RequestsCell account={account} format={format} />
-
-      <div className="flex items-center justify-start gap-1 @[640px]:col-span-2 @[900px]:col-span-1 @[900px]:justify-end">
-        {account.state === 'cooling' && account.authIndex && !hasSpentWindow(account) && (
+        </span>
+        {canClear && (
           <Button size="sm" variant="ghost" onClick={onClearCooldown} disabled={clearing}>
             <Snowflake />
             {t('overview.action_clear_cooldown')}
           </Button>
         )}
-        {account.quotaType === 'claude' &&
-          account.authIndex &&
-          (account.state === 'out' || (account.state === 'cooling' && hasSpentWindow(account))) && (
-            <Button size="sm" variant="ghost" onClick={onUseReset}>
-              <RotateCcw />
-              {t('overview.action_use_reset')}
-            </Button>
-          )}
-        {account.state === 'signin' && (
-          <Button size="sm" variant="outline" onClick={onSignIn}>
-            <LogIn />
-            {t('overview.action_sign_in')}
-          </Button>
-        )}
-        {account.state === 'error' && (
-          <Button size="sm" variant="ghost" onClick={onDetails}>
-            <TriangleAlert />
-            {t('overview.action_details')}
-          </Button>
-        )}
       </div>
-    </li>
+
+      {account.quotaType && (
+        <section className="flex flex-col gap-3">
+          <h3 className="text-[13px] font-medium text-muted-foreground">{t('overview.limits')}</h3>
+          <QuotaCard
+            entry={{ type: account.quotaType, file }}
+            quota={quota}
+            resolvedTheme={resolvedTheme}
+            canRefresh={canRefresh}
+            resetting={resetting}
+            entranceDelayMs={null}
+            bare
+            onRefresh={onRefresh}
+            onReset={onReset}
+          />
+        </section>
+      )}
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-[13px] font-medium text-muted-foreground">
+          {t('overview.col_requests')}
+        </h3>
+        <RequestsCell account={account} format={format} />
+      </section>
+    </div>
   );
 }
 
@@ -677,65 +719,6 @@ function StateLine({
 const truncate = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
 
-function WindowCell({
-  kind,
-  window,
-  now,
-  format,
-}: {
-  kind: WindowKind;
-  window: OverviewWindow | undefined;
-  now: number;
-  format: Format;
-}) {
-  const { t } = useTranslation();
-  const name = t(`overview.window_${kind}`);
-
-  if (!window || window.remaining === null) {
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
-          <span className="text-muted-foreground @[900px]:hidden">{name}</span>
-          <span className="text-muted-foreground/70">{t('overview.no_window')}</span>
-        </div>
-        <SegmentMeter used={null} tone="none" label={name} valueText={t('overview.no_window')} />
-      </div>
-    );
-  }
-
-  const used = Math.round(100 - window.remaining);
-  const paceUsed = window.paceRemaining === null ? null : 100 - window.paceRemaining;
-  const reset = window.resetAtMs !== null ? format.countdown(window.resetAtMs - now) : null;
-  const valueText = reset
-    ? t('overview.meter_value', { used, time: reset })
-    : t('overview.meter_value_no_reset', { used });
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
-        <span className="flex items-baseline gap-1.5">
-          <span className="text-muted-foreground @[900px]:hidden">{name}</span>
-          <span className="font-medium tabular-nums text-foreground">
-            {t('overview.used_percent', { value: used })}
-          </span>
-        </span>
-        {reset && (
-          <span className="tabular-nums text-muted-foreground">
-            {t('overview.resets_in', { time: reset })}
-          </span>
-        )}
-      </div>
-      <SegmentMeter
-        used={used}
-        paceUsed={paceUsed}
-        tone={toneFor(window.remaining)}
-        label={name}
-        valueText={valueText}
-      />
-    </div>
-  );
-}
-
 function RequestsCell({ account, format }: { account: OverviewAccount; format: Format }) {
   const { t } = useTranslation();
   const { blocks, blockDetails, totalSuccess, totalFailure } = account.activity;
@@ -767,7 +750,7 @@ function RequestsCell({ account, format }: { account: OverviewAccount; format: F
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
-        <span className="text-muted-foreground @[900px]:hidden">{t('overview.col_requests')}</span>
+        <span className="text-muted-foreground">{t('overview.requests_total')}</span>
         <span className="tabular-nums text-muted-foreground">
           <span className="text-foreground">{format.number(totalSuccess)}</span>
           {totalFailure > 0 && (

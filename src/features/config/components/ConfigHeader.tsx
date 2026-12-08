@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
+import { useAuthStore } from '@/stores';
 import { PageHeader } from '@/components/ui/PageHeader';
 import type { HeaderMetaSegment } from '../uiState';
 import styles from './ConfigHeader.module.scss';
@@ -37,6 +39,7 @@ export function ConfigHeader({
   onReload,
 }: ConfigHeaderProps) {
   const { t } = useTranslation();
+  const supportsPlugin = useAuthStore((state) => state.supportsPlugin);
   const toneClass: Partial<Record<HeaderMetaSegment['tone'], string>> = {
     warning: styles.toneWarning,
     error: styles.toneError,
@@ -69,6 +72,13 @@ export function ConfigHeader({
   return (
     <PageHeader
       title={t('config_management.title')}
+      // Plugins and About left the sidebar; Settings is their home now.
+      children={
+        <nav className={styles.related} aria-label={t('config_management.related_label')}>
+          {supportsPlugin && <Link to="/plugins">{t('nav.plugins')}</Link>}
+          <Link to="/system">{t('nav.system_info')}</Link>
+        </nav>
+      }
       description={description}
       actions={
         <>

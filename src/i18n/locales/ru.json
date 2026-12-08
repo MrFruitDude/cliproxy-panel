@@ -145,6 +145,8 @@
     "overview": "Аккаунты одним взглядом"
   },
   "dashboard": {
+    "quota_windows_title": "Окна лимитов",
+    "quota_windows_load": "Загрузить лимиты",
     "hero_verdict_good": "Всё стабильно",
     "hero_verdict_warning": "Небольшие сбои",
     "hero_verdict_critical": "Требует внимания",
@@ -1139,6 +1141,7 @@
     "copy_failed": "Не удалось скопировать"
   },
   "config_management": {
+    "related_label": "Другие настройки",
     "title": "Панель конфигурации",
     "meta_fields": "Настроек: {{count}}",
     "meta_dirty": "Не сохранено: {{count}}",
@@ -2648,6 +2651,13 @@
     "move_down": "Переместить правило regex {{row}} вниз"
   },
   "overview": {
+    "manage_files": "Файлы аккаунтов",
+    "manage_file": "Управлять файлом",
+    "enabled": "Включено",
+    "limits": "Лимиты и сбросы",
+    "requests_total": "Успешно / с ошибкой",
+    "lede_ready": "Запросы принимают {{usable}} из {{enabled}} аккаунтов.",
+    "lede_back": "{{providers}} вернётся через {{time}}.",
     "title_ready": "Ваши агенты могут работать.",
     "title_partial": "У {{providers}} не осталось лимита.",
     "title_blocked": "Лимит исчерпан на всех аккаунтах.",

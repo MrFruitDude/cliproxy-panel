@@ -145,6 +145,8 @@
     "overview": "Tài khoản trong nháy mắt"
   },
   "dashboard": {
+    "quota_windows_title": "Khung hạn mức",
+    "quota_windows_load": "Tải hạn mức",
     "hero_verdict_good": "Mọi hệ thống ổn định",
     "hero_verdict_warning": "Có chút trục trặc nhỏ",
     "hero_verdict_critical": "Cần chú ý",
@@ -1070,6 +1072,7 @@
     "wrap_lines": "Tự động xuống dòng dài"
   },
   "config_management": {
+    "related_label": "Cài đặt khác",
     "title": "Bảng cấu hình",
     "meta_fields": "{{count}} cài đặt",
     "meta_dirty": "{{count}} chưa lưu",
@@ -2630,6 +2633,13 @@
     "move_down": "Chuyển quy tắc regex dòng {{row}} xuống"
   },
   "overview": {
+    "manage_files": "Tệp tài khoản",
+    "manage_file": "Quản lý tệp",
+    "enabled": "Đang bật",
+    "limits": "Hạn mức và đặt lại",
+    "requests_total": "Thành công / thất bại",
+    "lede_ready": "{{usable}} trên {{enabled}} tài khoản có thể nhận yêu cầu.",
+    "lede_back": "{{providers}} sẽ trở lại sau {{time}}.",
     "title_ready": "Các agent của bạn có thể chạy.",
     "title_partial": "{{providers}} đã hết hạn mức.",
     "title_blocked": "Mọi tài khoản đều đã hết hạn mức.",

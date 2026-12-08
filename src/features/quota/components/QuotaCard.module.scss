@@ -345,3 +345,16 @@
     animation: none;
   }
 }
+
+// Used inside the Accounts sheet, which already names the account.
+.cardBare {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  .head[hidden] {
+    display: none;
+  }
+}

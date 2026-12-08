@@ -145,6 +145,8 @@
     "overview": "账号一览"
   },
   "dashboard": {
+    "quota_windows_title": "额度窗口",
+    "quota_windows_load": "加载额度",
     "hero_verdict_good": "运行平稳",
     "hero_verdict_warning": "有少量失败",
     "hero_verdict_critical": "失败较多",
@@ -1118,6 +1120,7 @@
     "copy_failed": "复制失败"
   },
   "config_management": {
+    "related_label": "更多设置",
     "title": "配置面板",
     "meta_fields": "{{count}} 项配置",
     "meta_dirty": "{{count}} 项待保存",
@@ -2621,6 +2624,13 @@
     "move_down": "下移第 {{row}} 行正则规则"
   },
   "overview": {
+    "manage_files": "账户文件",
+    "manage_file": "管理文件",
+    "enabled": "已启用",
+    "limits": "额度与重置",
+    "requests_total": "成功 / 失败",
+    "lede_ready": "{{enabled}} 个账户中有 {{usable}} 个可以接收请求。",
+    "lede_back": "{{providers}} 将在 {{time}} 后恢复。",
     "title_ready": "你的智能体可以运行。",
     "title_partial": "{{providers}} 已无余量。",
     "title_blocked": "所有账号的额度都已用完。",
