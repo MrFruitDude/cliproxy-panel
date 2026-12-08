@@ -6,43 +6,24 @@
  * ============================================================ */
 
 // One vertical axis: the rail runs through the centre of every tier index.
-$tier-pad: 16px;
+$tier-pad: 20px;
 $index-size: 22px;
 $rail-x: $tier-pad + 1px + 11px; // tier border + padding + half the index
 $policy-width: 300px;
 $layout-gap: 24px;
 $layout-stack: 1100px; // below this the policy panel stacks under the board
-$label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
+$label-x: $tier-pad + 1px + $index-size + 12px; // where tier names begin
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
   width: 100%;
   min-width: 0;
   /* While the floating save bar is up, leave room to scroll the last row above it. */
   padding-bottom: calc(
     var(--routing-action-bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px)
   );
-}
-
-/* ---------- header ---------- */
-
-.header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  flex-wrap: wrap;
-}
-
-.title {
-  margin: 0;
-  font-size: clamp(26px, 3.2vw, 30px);
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
 }
 
 /* ---------- layout ---------- */
@@ -68,7 +49,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 .skeletons {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .srOnly {
@@ -116,12 +97,11 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .entryDot {
-  background: var(--viz-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--viz-success) 16%, transparent);
+  background: var(--success-color);
 }
 
 .exhaustedDot {
-  border: 1.5px solid var(--text-tertiary);
+  border: 1px solid var(--text-tertiary);
   background: var(--bg-secondary);
 }
 
@@ -133,8 +113,8 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .entryLabel {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -146,7 +126,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .exhaustedText {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-tertiary);
 }
 
@@ -167,14 +147,14 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   height: 36px;
   padding-top: 0;
   padding-bottom: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg-primary);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .modelProgress {
-  font-family: $font-mono;
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
 }
@@ -211,8 +191,8 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   justify-content: center;
   height: 40px;
   border: 1px dashed var(--border-primary);
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: 8px;
+  font-size: 13px;
   color: var(--text-tertiary);
   transition:
     border-color var(--dur-hover) var(--ease-out-strong),
@@ -221,40 +201,39 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .gapHover .gapDrop {
-  border-color: var(--viz-success);
-  background: color-mix(in srgb, var(--viz-success) 6%, transparent);
+  border-color: var(--text-tertiary);
+  background: var(--bg-tertiary);
   color: var(--text-primary);
 }
 
-/* ---------- tier ---------- */
+/* ---------- tier: one card, a head row, then member rows split by hairlines ---------- */
 
 .tier {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px $tier-pad $tier-pad;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--bg-primary);
   transition:
     border-color var(--dur-hover) var(--ease-out-strong),
-    background-color var(--dur-hover) var(--ease-out-strong),
-    box-shadow var(--dur-hover) var(--ease-out-strong);
+    background-color var(--dur-hover) var(--ease-out-strong);
 }
 
+/* Drop target: a darker edge and the recessed fill, no glow. */
 .tierHover {
-  border-color: var(--viz-success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-success) 12%, transparent);
+  border-color: var(--text-tertiary);
+  background: var(--bg-quinary);
 }
 
 .tierHead {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 12px;
   min-width: 0;
   min-height: $index-size;
+  padding: 14px $tier-pad;
 }
 
 .tierIndex {
@@ -266,9 +245,9 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   height: $index-size;
   border-radius: 50%;
   background: var(--bg-tertiary);
-  font-family: $font-mono;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   transition:
@@ -278,30 +257,31 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
 .tierName {
   font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -0.005em;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .tierPriority,
 .tierPriorityChanged {
-  font-family: $font-mono;
-  font-size: 11.5px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
 }
 
+/* A draft change: emphasis by weight and ink, not by a warning colour. */
 .tierPriorityChanged {
-  color: var(--amber-color);
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 /* State reads as a quiet status line on the right; its dot carries the color. */
 .tierState {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin-left: auto;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--text-tertiary);
 
@@ -316,33 +296,32 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
   @include mobile {
     flex-basis: 100%;
-    margin-left: $index-size + 10px;
+    margin-left: $index-size + 12px;
   }
 }
 
+/* Member rows (MemberCard) carry their own top hairline. */
 .tierMembers {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
   min-width: 0;
-  padding-left: $index-size + 10px;
 
-  @include mobile {
-    padding-left: 0;
+  > :last-child {
+    border-bottom-left-radius: 11px;
+    border-bottom-right-radius: 11px;
   }
 }
 
+/* Serving tier: the status text and its dot carry the colour; the card stays neutral. */
 .tierActive {
-  border-color: color-mix(in srgb, var(--viz-success) 38%, var(--border-color));
-
   .tierIndex {
-    background: var(--viz-success);
-    color: #fff;
+    background: var(--text-primary);
+    color: var(--bg-primary);
   }
 
   .tierState {
     color: var(--success-color);
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 
@@ -352,16 +331,15 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .tierCooling .tierState {
-  color: var(--amber-color);
+  color: var(--warning-color);
 }
 
 .tierUnknown .tierState {
   color: var(--text-secondary);
 }
 
-/* Skipped tiers recede by outline, not opacity, so their (already dimmed) cards stay legible. */
+/* Skipped tiers recede onto the canvas, not by opacity, so their rows stay legible. */
 .tierSkipped {
-  border-style: dashed;
   background: transparent;
 
   .tierIndex {
@@ -388,7 +366,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   flex-direction: column;
   padding: 20px;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--bg-primary);
 
   @media (max-width: $layout-stack) {
@@ -399,21 +377,21 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 .policyHead {
   display: flex;
   align-items: center;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
 }
 
 .policyTitle {
   margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   color: var(--text-primary);
 }
 
 /* Sections are separated by hairlines instead of extra boxes. */
 .policySection,
 .policyRow {
-  padding: 18px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--border-color);
 
   &:last-child {
@@ -434,20 +412,19 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
 .policyLabel {
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-tertiary);
 }
 
-/* Vertical segmented control: a recessed track with one raised selection. */
+/* Vertical segmented control, neutral style: a white active segment on the recessed track. */
 .strategyGroup {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 3px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border-radius: 8px;
+  background: var(--bg-tertiary);
 }
 
 .strategyOption,
@@ -456,10 +433,11 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 34px;
+  height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
   transition:
@@ -490,12 +468,9 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .strategyOptionActive {
-  background: var(--floating-surface);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent),
-    0 1px 2px color-mix(in srgb, #000 8%, transparent);
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
   color: var(--text-primary);
-  font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -519,8 +494,8 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 }
 
 .policyRowLabel {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -532,14 +507,14 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
   input {
     flex-shrink: 0;
-    width: 60px;
+    width: 64px;
     height: 32px;
     padding: 0 8px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-primary);
     border-radius: 8px;
-    background: var(--bg-secondary);
-    font-family: $font-mono;
-    font-size: 13px;
+    background: var(--bg-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
     text-align: center;
@@ -597,13 +572,14 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
   input {
     width: 110px;
-    height: 34px;
+    height: 36px;
     padding: 0 10px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-primary);
     border-radius: 8px;
-    background: var(--bg-secondary);
-    font-family: $font-mono;
-    font-size: 13px;
+    background: var(--bg-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
     color: var(--text-primary);
     text-align: right;
 
@@ -616,8 +592,8 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
 
 .weightLabel {
   @include text-ellipsis;
-  font-family: $font-mono;
-  font-size: 12.5px;
+  font-family: var(--font-code);
+  font-size: 13px;
   color: var(--text-secondary);
 }
 

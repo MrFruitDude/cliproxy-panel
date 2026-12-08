@@ -6,7 +6,7 @@ import { useAuthStore, useThemeStore } from '@/stores';
 import iconVertex from '@/assets/icons/vertex.svg';
 import iconCodex from '@/assets/icons/codex.svg';
 import { KIMI_DISPLAY_NAME } from '@/features/providers/kimi';
-import { OAuthHeader } from './components/OAuthHeader';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { LoginProxyField } from './components/LoginProxyField';
 import { ProviderTile } from './components/ProviderTile';
 import { SponsorCard, type SponsorCardSite } from './components/SponsorCard';
@@ -143,7 +143,6 @@ export function OAuthPage() {
 
   const dialogCard =
     dialog?.kind === 'oauth' ? providerCards.find((card) => card.id === dialog.id) : undefined;
-  const providerCount = providerCards.length;
   const sponsorCards = providerCards.filter(isSponsor);
   const regularCards = providerCards.filter((card) => !isSponsor(card));
   // 赞助商卡占级联的第 0 位，其余磁贴顺延
@@ -180,37 +179,46 @@ export function OAuthPage() {
   const waitingCount = Object.values(flows.states).filter(
     (state) => state.status === 'waiting'
   ).length;
+  // One plain sentence; live progress joins it in the body font when there is any.
+  const headerDescription = [
+    t('auth_login.page_description'),
+    waitingCount > 0 ? t('auth_login.meta_waiting', { count: waitingCount }) : null,
+    flows.addedCount > 0 ? t('auth_login.meta_added', { count: flows.addedCount }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className={styles.page} ref={revealRef}>
-      <OAuthHeader
-        providerCount={providerCount}
-        waitingCount={waitingCount}
-        addedCount={flows.addedCount}
+      <PageHeader
+        title={t('nav.oauth', { defaultValue: 'Add account' })}
+        description={<span aria-live="polite">{headerDescription}</span>}
       />
 
-      {/* 可选登录代理：在点磁贴之前设好，不改变一键登录的快路径 */}
-      <LoginProxyField
-        value={flows.loginProxy}
-        rejectedValue={flows.loginProxyRejected}
-        onChange={flows.setLoginProxy}
-      />
-
-      {/* 赞助商独占首行：一张品牌卡收拢两站入口，其余提供商在下方紧凑网格 */}
-      {sponsorCards.length > 0 && (
-        <SponsorCard
-          title={KIMI_DISPLAY_NAME}
-          caption={t('auth_login.sponsor_kimi_caption')}
-          icon={iconOf(sponsorCards[0])}
-          signUpLabel={t('auth_login.sponsor_sign_up')}
-          sites={sponsorSites}
-          onOpen={(siteId) => {
-            const card = sponsorCards.find((sponsor) => sponsor.id === siteId);
-            if (card) openProvider(card);
-          }}
+      <div className={styles.providers}>
+        {/* 可选登录代理：在点磁贴之前设好，不改变一键登录的快路径 */}
+        <LoginProxyField
+          value={flows.loginProxy}
+          rejectedValue={flows.loginProxyRejected}
+          onChange={flows.setLoginProxy}
         />
-      )}
-      <div className={styles.grid}>{regularCards.map(renderTile)}</div>
+
+        {/* 赞助商独占首行：一张品牌卡收拢两站入口，其余提供商在下方紧凑网格 */}
+        {sponsorCards.length > 0 && (
+          <SponsorCard
+            title={KIMI_DISPLAY_NAME}
+            caption={t('auth_login.sponsor_kimi_caption')}
+            icon={iconOf(sponsorCards[0])}
+            signUpLabel={t('auth_login.sponsor_sign_up')}
+            sites={sponsorSites}
+            onOpen={(siteId) => {
+              const card = sponsorCards.find((sponsor) => sponsor.id === siteId);
+              if (card) openProvider(card);
+            }}
+          />
+        )}
+        <div className={styles.grid}>{regularCards.map(renderTile)}</div>
+      </div>
 
       <section className={styles.section} aria-labelledby={otherMethodsId}>
         <h2 className={styles.sectionLabel} id={otherMethodsId} data-reveal>

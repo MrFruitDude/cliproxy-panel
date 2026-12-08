@@ -11,9 +11,9 @@ import { useTranslation } from 'react-i18next';
 import { AutocompleteInput } from '@/components/ui/AutocompleteInput';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
-import { useRevealGroup } from '@/hooks/motion';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import {
   RoutingConflictError,
@@ -75,7 +75,6 @@ export function RoutingPage() {
     cooldownClock.getSnapshot,
     cooldownClock.getSnapshot
   );
-  const revealRef = useRevealGroup<HTMLDivElement>();
   const layoutRef = useRef<HTMLDivElement>(null);
   const pageTransitionLayer = usePageTransitionLayer();
   // A page sliding out must not leave its portalled save bar behind.
@@ -382,12 +381,9 @@ export function RoutingPage() {
   const editingMember = weightEdit ? (members.get(weightEdit.key) ?? null) : null;
 
   return (
-    <div className={styles.page} ref={revealRef}>
-      <header className={styles.header}>
-        <h1 className={styles.title} data-reveal>
-          {t('routing.title')}
-        </h1>
-      </header>
+    <div className={styles.page}>
+      {/* Save and discard live in the floating save bar, which appears once there is a draft. */}
+      <PageHeader title={t('routing.title')} description={t('routing.description')} />
 
       {renderBody()}
 

@@ -4,7 +4,7 @@
  * 额度卡片 body 的全页外衣（类型化契约见 features/quota/types.ts）。
  *
  * 两段构成：
- * 1. 额度行 / 水位条 / Antigravity 分组 —— mono 遥测风，与紧凑外衣同族；
+ * 1. 额度行 / 水位条 / Antigravity 分组 —— Inter + tabular-nums（streamline：日期与元数据不用 mono）；
  * 2. 套餐徽章区（.codexPlan* 起至文件末尾）—— 定稿资产：premium = 金卡，
  *    flagship = 和田玉金镶玉（2026-11-01 起替代液态铂金）；含暗色 / HDR /
  *    减动效冻结帧 / 移动端降级。**改配方等于重设计已验收的徽章**，须先确认。
@@ -15,7 +15,7 @@
 .quotaRow {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -29,9 +29,9 @@
 
 .quotaModel {
   min-width: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
   @include text-ellipsis;
 }
 
@@ -53,35 +53,34 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border-radius: $radius-full;
-  background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
-  font-size: 11.5px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
-/* 遥测：mono + 等宽数字，刷新时数字不跳位 */
+/* Percent and reset time on the right: Inter with tabular figures so refreshes don't jitter. */
 .quotaMeta {
   display: inline-flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
-  font-family: $font-mono;
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
 }
 
 /* 百分比穿墨色而非填充色 —— 文字不承担状态编码，颜色留给水位条 */
 .quotaPercent {
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .quotaReset {
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 /* Countdown beside the absolute reset time. The separator is a pseudo-element
@@ -99,24 +98,20 @@
 
 .quotaResetRelativeSoon {
   color: var(--warning-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .quotaAmount {
-  font-family: $font-mono;
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 .quotaMessage {
-  font-family: $font-mono;
-  font-size: 11.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--text-tertiary);
-  text-align: center;
-  padding: 6px 4px;
 }
 
 /* ---------- 水位条（QuotaMeter）----------
@@ -124,7 +119,7 @@
  * percent === null 时宽度为 0 —— 未知不着色。 */
 
 .quotaBar {
-  height: 6px;
+  height: 4px;
   border-radius: $radius-full;
   background: color-mix(in srgb, var(--text-primary) 8%, transparent);
   overflow: hidden;
@@ -168,9 +163,9 @@
   gap: 7px;
 
   & + & {
-    margin-top: 3px;
-    padding-top: 9px;
-    border-top: 1px dashed color-mix(in srgb, var(--border-color) 80%, transparent);
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
   }
 }
 
@@ -183,11 +178,10 @@
 }
 
 .antigravityQuotaGroupTitle {
-  font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-tertiary);
 }
 
@@ -259,7 +253,7 @@
   display: flex;
   align-items: center;
   gap: 6px 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   flex-wrap: wrap;
 }
@@ -279,44 +273,48 @@
 }
 
 .codexPlanValue {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   text-transform: capitalize;
   min-width: 0;
 }
 
+/* Manual reset expiry list: flat rows split by hairlines, never a box inside the card. */
 .codexResetCredits {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
 }
 
 .codexResetCreditsTitle {
+  padding-bottom: 4px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  line-height: 1.35;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  line-height: 18px;
 }
 
 .codexResetCreditRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px $spacing-sm;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-  border-radius: $radius-sm;
-  background-color: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
+  padding: 6px 0;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
   min-width: 0;
+
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
 }
 
-.codexResetCreditRowSoon {
-  border-color: var(--warning-border);
-  background-color: var(--warning-bg);
+/* The row that expires first: status colour on its text only. */
+.codexResetCreditRowSoon .codexResetCreditTime {
+  color: var(--warning-text);
 }
 
 .codexResetCreditLabel {
@@ -327,8 +325,8 @@
 }
 
 .codexResetCreditTime {
-  color: var(--text-primary);
-  font-weight: 600;
+  color: var(--text-secondary);
+  font-weight: 500;
   text-align: right;
   white-space: nowrap;
   margin-left: auto;
@@ -336,12 +334,8 @@
 
 .codexResetCreditsError {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 18px;
   color: var(--warning-text);
-  background-color: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  border-radius: $radius-sm;
-  padding: $spacing-xs $spacing-sm;
 }
 
 .codexPlanSeparator {

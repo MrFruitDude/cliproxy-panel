@@ -1,19 +1,24 @@
-@use '../../styles/mixins' as *;
-
-/* 页壳：纯布局，视觉细节在各组件的 colocated 模块里（与认证文件页同结构） */
+/* Page shell: layout only. Component visuals live in their colocated modules. */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
   width: 100%;
   min-width: 0;
+}
+
+/* Button wraps its children in one span: lay the icon and label out on a line. */
+.headerAction > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .workbench {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -25,7 +30,7 @@
   max-width: 880px;
 }
 
-/* 首次引导：目录即页面 */
+/* First run: the catalogue is the page. */
 .onboarding {
   display: flex;
   flex-direction: column;
@@ -36,37 +41,32 @@
 
 .onboardingTitle {
   margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
   color: var(--text-primary);
 }
 
+/* Status colour on the text only; the box stays neutral. */
 .errorBanner {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--danger-color);
-  background: var(--bg-error-light);
-  border: 1px solid var(--warning-border);
-  border-radius: 10px;
-  padding: 9px 12px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+  padding: 10px 14px;
   overflow-wrap: anywhere;
 }
 
 .skeletonHeader {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.skeletonGrid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-}
-
-@include mobile {
-  .page {
-    gap: 16px;
-  }
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }

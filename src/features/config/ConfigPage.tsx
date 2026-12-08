@@ -114,6 +114,17 @@ export function ConfigPage() {
   });
   const sourceSearch = useSourceSearch();
 
+  // 页头在视野内时，保存/放弃就在页头；滚走后由悬浮保存条接手，长页面里始终有可达的保存入口。
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const [headerInView, setHeaderInView] = useState(true);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setHeaderInView(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const disableControls = connectionStatus !== 'connected';
   const blockingParseError = blockingVisualParseError(mode, doc.sourceDirty, visualParseError);
   const hasVisualValidationErrors =
@@ -301,12 +312,22 @@ export function ConfigPage() {
 
   return (
     <div className={styles.page} ref={revealRef}>
-      <ConfigHeader
-        meta={headerMeta}
-        reloadDisabled={doc.loading || doc.saving}
-        reloading={doc.loading}
-        onReload={doc.handleReload}
-      />
+      <div ref={headerRef}>
+        <ConfigHeader
+          meta={headerMeta}
+          recoveryText={
+            doc.recoveryRequired ? t('config_management.precise_save_recovery_required') : undefined
+          }
+          dirty={doc.isDirty}
+          saving={doc.saving}
+          saveDisabled={saveDisabled}
+          discardDisabled={doc.loading || doc.saving}
+          reloadDisabled={doc.loading || doc.saving}
+          onSave={doc.handleSave}
+          onDiscard={doc.handleDiscard}
+          onReload={doc.handleReload}
+        />
+      </div>
 
       {doc.error && (
         <div className="error-box" role="alert">
@@ -363,7 +384,7 @@ export function ConfigPage() {
       )}
 
       <FloatingSaveBar
-        visible={isCurrentLayer && doc.isDirty}
+        visible={isCurrentLayer && doc.isDirty && !headerInView}
         statusText={t(
           doc.recoveryRequired
             ? 'config_management.precise_save_recovery_required'

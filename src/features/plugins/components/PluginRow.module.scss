@@ -9,8 +9,8 @@
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 14px $spacing-md;
+  gap: 16px;
+  padding: 16px 20px;
   background: var(--bg-primary);
   transition: background-color var(--dur-hover) ease;
 
@@ -39,9 +39,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-radius: 8px;
+  background: var(--bg-tertiary);
   color: var(--text-tertiary);
 
   img {
@@ -126,14 +125,13 @@
 .tag {
   flex-shrink: 0;
   align-self: center;
-  padding: 1px 6px;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0.01em;
+  line-height: 18px;
 }
 
 .id {
@@ -141,7 +139,7 @@
   max-width: 100%;
   color: var(--text-tertiary);
   font-family: $font-mono;
-  font-size: 11.5px;
+  font-size: 12px;
   @include text-ellipsis;
 }
 
@@ -153,7 +151,6 @@
 }
 
 .tagCaution {
-  border-color: var(--amber-30);
   color: var(--amber-text);
 }
 
@@ -297,20 +294,19 @@
 
   display: inline-flex;
   min-width: 80px;
-  height: 28px;
+  height: 32px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 6px;
   margin-left: 10px;
   padding: 0 14px;
-  border-radius: $radius-full;
+  border-radius: 8px;
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   transition:
     background-color var(--dur-hover) ease,
@@ -360,8 +356,8 @@
 }
 
 .pillProminent {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
 }
 
 .pill .pillSpinner {
@@ -390,7 +386,7 @@
   }
 
   .pillProminent:hover:not(:disabled) {
-    background: var(--primary-solid-hover);
+    background: var(--bg-tertiary);
   }
 }
 

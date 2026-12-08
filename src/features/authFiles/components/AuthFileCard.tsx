@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 import { getAuthFileRefreshKey } from '@/features/authFiles/manualRefresh';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -19,10 +20,12 @@ import { statusBarDataFromRecentRequests } from '@/utils/recentRequests';
 import { formatDateTimeValue, formatFileSize } from '@/utils/format';
 import {
   formatModified,
+  getAuthFileIcon,
   getAuthFileStatusMessage,
+  getThemeSurfaceIconBackground,
   hasAuthFileStatusWarning,
-  getTypeColor,
   getTypeLabel,
+  isThemeSurfaceIconProvider,
   isRuntimeOnlyAuthFile,
   normalizeProviderKey,
   supportsAuthFileManualRefresh,
@@ -97,7 +100,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const showManualRefreshButton = !isRuntimeOnly && supportsAuthFileManualRefresh(providerKey);
   const isManualRefreshing = manualRefreshing[getAuthFileRefreshKey(file)] === true;
   const typeLabel = getTypeLabel(t, providerKey);
-  const typeColor = getTypeColor(providerKey, resolvedTheme);
+  const typeIcon = getAuthFileIcon(providerKey, resolvedTheme);
 
   const quotaType = resolveAuthFileQuotaType(file, quotaFilterType);
   const showQuotaLayout = Boolean(quotaType) && !isRuntimeOnly && !compact;
@@ -145,43 +148,101 @@ export function AuthFileCard(props: AuthFileCardProps) {
 
   return (
     <article className={cardClasses} style={cardStyle}>
-      <header className={styles.head}>
-        {!isRuntimeOnly && (
-          <SelectionCheckbox
-            checked={selected}
-            onChange={() => onToggleSelect(file.name)}
-            className={styles.selection}
-            ariaLabel={t('auth_files.card_select', { name: file.name })}
-            title={t('auth_files.card_select', { name: file.name })}
-          />
-        )}
-        <h3 className={styles.identity}>
-          <span
-            className={styles.providerBadge}
-            style={{
-              backgroundColor: typeColor.bg,
-              color: typeColor.text,
-              ...(typeColor.border ? { border: typeColor.border } : {}),
-            }}
-          >
-            {typeLabel}
-          </span>
-          <span
-            className={`${styles.account} ${identity.kind === 'fileName' ? styles.accountMono : ''}`}
-            title={identity.primary}
-          >
-            {identity.primary}
-          </span>
-        </h3>
-        {isRuntimeOnly && (
-          <span className={styles.runtimeLabel}>{t('auth_files.type_virtual')}</span>
-        )}
-      </header>
+      <div className={styles.top}>
+        <header className={styles.head}>
+          {!isRuntimeOnly && (
+            <SelectionCheckbox
+              checked={selected}
+              onChange={() => onToggleSelect(file.name)}
+              className={styles.selection}
+              ariaLabel={t('auth_files.card_select', { name: file.name })}
+              title={t('auth_files.card_select', { name: file.name })}
+            />
+          )}
+          <h3 className={styles.identity}>
+            <span className={styles.providerBadge}>
+              <span
+                className={styles.providerIconWrap}
+                aria-hidden="true"
+                style={
+                  // Kimi's artwork needs a theme-aware base, as on the provider tabs.
+                  isThemeSurfaceIconProvider(providerKey)
+                    ? { background: getThemeSurfaceIconBackground(resolvedTheme) }
+                    : undefined
+                }
+              >
+                <ProviderArtwork
+                  provider={providerKey}
+                  src={typeIcon}
+                  className={styles.providerIcon}
+                >
+                  <span className={styles.providerIconFallback}>
+                    {typeLabel.slice(0, 1).toUpperCase()}
+                  </span>
+                </ProviderArtwork>
+              </span>
+              {typeLabel}
+            </span>
+            <span
+              className={`${styles.account} ${identity.kind === 'fileName' ? styles.accountMono : ''}`}
+              title={identity.primary}
+            >
+              {identity.primary}
+            </span>
+          </h3>
+          {isRuntimeOnly && (
+            <span className={styles.runtimeLabel}>{t('auth_files.type_virtual')}</span>
+          )}
+        </header>
 
-      {identity.secondary && (
-        <p className={styles.fileName} title={identity.fullName}>
-          {identity.secondary}
-        </p>
+        {identity.secondary && (
+          <p className={styles.fileName} title={identity.fullName}>
+            {identity.secondary}
+          </p>
+        )}
+
+        <div className={styles.metaRow}>
+          <span title={t('auth_files.file_size')}>
+            {file.size ? formatFileSize(file.size) : '-'}
+          </span>
+          <span className={styles.metaDivider} aria-hidden="true">
+            ·
+          </span>
+          <span title={t('auth_files.file_modified')}>{formatModified(file)}</span>
+          {priorityValue !== undefined && (
+            <>
+              <span className={styles.metaDivider} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.metaPriority} title={t('auth_files.priority_hint')}>
+                <span className={styles.metaMetricLabel}>{t('auth_files.priority_display')}</span>
+                <span>{priorityValue}</span>
+              </span>
+            </>
+          )}
+          {weightValue !== undefined && (
+            <>
+              <span className={styles.metaDivider} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.metaWeight} title={t('auth_files.weight_tooltip')}>
+                <span className={styles.metaMetricLabel}>{t('auth_files.weight_display')}</span>
+                <span>{weightValue}</span>
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      {supportsSiwcBinding(file) && (
+        <div className={styles.siwcRow}>
+          <SiwcStatusBadge status={getSiwcBindingStatus(file)} />
+          {siwcExpires && (
+            <span className={styles.siwcExpires} title={file.siwcExpiresAt}>
+              {t('siwc.expires', { date: siwcExpires })}
+            </span>
+          )}
+        </div>
       )}
 
       {!compact && noteValue && (
@@ -248,74 +309,35 @@ export function AuthFileCard(props: AuthFileCardProps) {
         <ProviderStatusBar statusData={statusData} styles={styles} />
       </div>
 
-      <div className={styles.metaRow}>
-        <span title={t('auth_files.file_size')}>{file.size ? formatFileSize(file.size) : '-'}</span>
-        <span className={styles.metaDivider} aria-hidden="true">
-          ·
-        </span>
-        <span title={t('auth_files.file_modified')}>{formatModified(file)}</span>
-        {priorityValue !== undefined && (
-          <>
-            <span className={styles.metaDivider} aria-hidden="true">
-              ·
-            </span>
-            <span className={styles.metaPriority} title={t('auth_files.priority_hint')}>
-              <span className={styles.metaMetricLabel}>{t('auth_files.priority_display')}</span>
-              <span>{priorityValue}</span>
-            </span>
-          </>
-        )}
-        {weightValue !== undefined && (
-          <>
-            <span className={styles.metaDivider} aria-hidden="true">
-              ·
-            </span>
-            <span className={styles.metaWeight} title={t('auth_files.weight_tooltip')}>
-              <span className={styles.metaMetricLabel}>{t('auth_files.weight_display')}</span>
-              <span>{weightValue}</span>
-            </span>
-          </>
-        )}
-      </div>
-
-      {supportsSiwcBinding(file) && (
-        <div className={styles.siwcRow}>
-          <SiwcStatusBadge status={getSiwcBindingStatus(file)} />
-          {siwcExpires && (
-            <span className={styles.siwcExpires} title={file.siwcExpiresAt}>
-              {t('siwc.expires', { date: siwcExpires })}
-            </span>
-          )}
-        </div>
-      )}
-
       {showQuotaLayout && quotaType && (
         <AuthFileQuotaSection file={file} quotaType={quotaType} disableControls={disableControls} />
       )}
 
       <footer className={styles.actions}>
-        <div className={styles.actionsMain}>
+        <div className={styles.utilityActions}>
           {showModelsButton && (
             <Button
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onShowModels(file)}
+              className={styles.iconButton}
               title={t('auth_files.models_button')}
+              aria-label={t('auth_files.models_button')}
               disabled={disableControls}
             >
-              <IconModelCluster size={14} />
-              {t('auth_files.models_button')}
+              <IconModelCluster size={15} />
             </Button>
           )}
           {!isRuntimeOnly && (
-            <div className={styles.utilityActions}>
+            <>
               {showManualRefreshButton && (
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   onClick={() => onManualRefresh(file)}
                   className={styles.iconButton}
                   title={t('auth_files.manual_refresh_button')}
+                  aria-label={t('auth_files.manual_refresh_button')}
                   disabled={
                     disableControls ||
                     file.disabled ||
@@ -327,36 +349,39 @@ export function AuthFileCard(props: AuthFileCardProps) {
                 </Button>
               )}
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 onClick={() => onDownload(file.name)}
                 className={styles.iconButton}
                 title={t('auth_files.download_button')}
+                aria-label={t('auth_files.download_button')}
                 disabled={disableControls}
               >
                 <IconDownload size={15} />
               </Button>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 onClick={() => onOpenPrefixProxyEditor(file)}
                 className={styles.iconButton}
                 title={t('auth_files.prefix_proxy_button')}
+                aria-label={t('auth_files.prefix_proxy_button')}
                 disabled={disableControls || isManualRefreshing}
               >
                 <IconSettings size={15} />
               </Button>
               <Button
-                variant="danger"
+                variant="ghost"
                 size="sm"
                 onClick={() => onDelete(file.name)}
-                className={styles.iconButton}
+                className={`${styles.iconButton} ${styles.iconButtonDanger}`}
                 title={t('auth_files.delete_button')}
+                aria-label={t('auth_files.delete_button')}
                 disabled={disableControls || deleting === file.name || isManualRefreshing}
               >
                 {deleting === file.name ? <LoadingSpinner size={14} /> : <IconTrash2 size={15} />}
               </Button>
-            </div>
+            </>
           )}
         </div>
         {!isRuntimeOnly && (

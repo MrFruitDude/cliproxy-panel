@@ -46,22 +46,21 @@ describe('dashboard', () => {
     expect(html).toContain(`hidden="">${i18n.t('dashboard.stat_provider_keys_hint')}</span>`);
     expect(html).toContain(`hidden="">${i18n.t('dashboard.stat_models_hint')}</span>`);
 
-    // Disconnected (no meters): every tile ends at its number, with no caption line under it.
+    // Every tile ends at its number, with no caption line or meter under it.
     const stats = stripSvg(sectionFrom(html, `aria-label="${i18n.t('dashboard.stats_aria')}"`));
     const tiles = stats.match(/<article\b[\s\S]*?<\/article>/g) ?? [];
-    expect(tiles).toHaveLength(4);
+    expect(tiles).toHaveLength(5);
     for (const tile of tiles) expect(tile).toMatch(/<\/strong><\/article>$/);
   });
 
-  test('section headers are eyebrow + title, call-to-action cards are icon + title', async () => {
+  test('page uses one h1; section headers are a plain h2; shortcut cards are icon + title', async () => {
     await i18n.changeLanguage('en');
     const html = stripSvg(renderPage(DashboardPage));
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toContain(`<h1>${i18n.t('nav.dashboard')}</h1>`);
+    // No eyebrow before a section title: the h2 opens its header.
     for (const title of ['traffic_title', 'fleet_title', 'cta_title']) {
-      expect(html).toMatch(
-        new RegExp(
-          `<header[^>]*><span>[^<]*</span><h2>${i18n.t(`dashboard.${title}`)}</h2></header>`
-        )
-      );
+      expect(html).toMatch(new RegExp(`<header[^>]*><h2>${i18n.t(`dashboard.${title}`)}</h2>`));
     }
     const ctas = sectionFrom(html, i18n.t('dashboard.cta_title')).match(/<a\b[\s\S]*?<\/a>/g) ?? [];
     expect(ctas).toHaveLength(6);
@@ -102,11 +101,11 @@ describe('system page', () => {
     const cards = quickLinks.match(/<a href="https:[\s\S]*?<\/a>/g) ?? [];
     expect(cards).toHaveLength(3);
     for (const card of cards) {
-      // Icon, then a content block holding only the title line.
-      expect(card).toMatch(/<div[^>]*><svg\/><\/div><div><div>[^<]+<svg\/><\/div><\/div><\/a>$/);
+      // Icon, then the title alone, then the external-link glyph: no description in between.
+      expect(card).toMatch(/<span[^>]*><svg\/><\/span><span[^>]*>[^<]+<\/span><svg\/><\/a>$/);
     }
     // The title row directly precedes the links: no description paragraph between them.
-    expect(quickLinks).toMatch(/^[^<]*<\/div><\/div><div><a href=/);
+    expect(quickLinks).toMatch(/^[^<]*<\/h2><\/div><div[^>]*><a href=/);
     expect(html).toMatch(new RegExp(`<p[^>]*>${i18n.t('system_info.clear_login_desc')}</p>`));
   });
 });

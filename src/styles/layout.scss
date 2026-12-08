@@ -1,7 +1,7 @@
 @use './variables.scss' as *;
 
 :root {
-  --header-height: 80px;
+  --header-height: 0px;
   --shell-gutter: 24px;
   --sidebar-panel-width: 216px;
   --sidebar-collapsed-width: 60px;
@@ -36,10 +36,11 @@
   }
 }
 
+// Desktop: no top chrome. Utility actions live in the sidebar footer, so the page starts with its
+// own title. Mobile keeps a single menu button pinned top-left (see the mobile block below).
 .main-header {
   position: fixed;
   top: 0;
-  right: 0;
   left: 0;
   z-index: $z-dropdown + 1;
   height: var(--header-height);
@@ -47,97 +48,66 @@
   background: transparent;
   border: 0;
 
-  .sidebar-toggle-floating {
-    position: fixed;
-    top: 50%;
-    left: calc(var(--sidebar-active-width) - 12px);
-    width: 24px;
-    height: 52px;
-    padding: 0;
-    border: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
-    border-radius: 14px;
-    background: var(--bg-primary);
-    color: color-mix(in srgb, var(--text-secondary) 88%, transparent);
-    box-shadow:
-      4px 0 14px rgb(0 0 0 / 0.18),
-      inset 0 1px 0 rgb(255 255 255 / 0.03);
-    cursor: pointer;
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transform: translateY(-50%);
-    transition:
-      background $transition-fast,
-      border-color $transition-fast,
-      color $transition-fast,
-      transform $transition-fast,
-      left $transition-normal;
-
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    &:hover {
-      background: color-mix(in srgb, var(--bg-primary) 90%, var(--text-primary) 10%);
-      border-color: color-mix(in srgb, var(--border-hover) 86%, transparent);
-      color: var(--text-primary);
-      transform: translateY(-50%) translateX(2px);
-    }
-
-    &:active {
-      transform: translateY(-50%) translateX(0);
-    }
-
-    &:focus-visible {
-      outline: none;
-      box-shadow:
-        0 0 0 2px color-mix(in srgb, var(--primary-color) 24%, transparent),
-        4px 0 14px rgb(0 0 0 / 0.18);
-    }
-  }
-
-  .mobile-sidebar-actions,
-  .header-actions {
+  .mobile-sidebar-actions {
     position: absolute;
     top: var(--shell-gutter);
-    display: inline-flex;
+    left: var(--shell-gutter);
+    display: none;
     align-items: center;
-    gap: 4px;
-    padding: 6px;
-    border: 1px solid color-mix(in srgb, var(--border-color) 68%, transparent);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--bg-primary) 68%, transparent);
-    color: var(--text-secondary);
-    box-shadow:
-      0 18px 44px rgb(0 0 0 / 0.17),
-      inset 0 1px 0 rgb(255 255 255 / 0.04);
-    --glass-blur: 16px;
-    backdrop-filter: var(--glass-backdrop-filter);
-    -webkit-backdrop-filter: var(--glass-backdrop-filter);
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--bg-primary);
+    box-shadow: var(--shadow);
     pointer-events: auto;
   }
 
-  .mobile-sidebar-actions {
-    left: var(--shell-gutter);
-    display: none;
-  }
-
-  .header-actions {
-    right: var(--shell-gutter);
-  }
-
-  .mobile-sidebar-actions .btn,
-  .header-actions .btn {
+  .mobile-sidebar-actions .btn {
     width: var(--floating-control-size);
     height: var(--floating-control-size);
     min-width: var(--floating-control-size);
     padding: 0;
-    border-radius: 11px;
+    border-radius: 8px;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    flex-shrink: 0;
+  }
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+
+  .sidebar-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .sidebar-footer-actions .btn,
+  .sidebar-footer-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
     background: transparent;
     color: var(--text-secondary);
-    border-color: transparent;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-hover, 200ms) var(--ease-out-strong),
+      color var(--dur-hover, 200ms) var(--ease-out-strong);
 
     > span {
       display: inline-flex;
@@ -146,21 +116,20 @@
       line-height: 0;
     }
 
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
     &:hover {
-      background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+      background: var(--bg-tertiary);
       color: var(--text-primary);
-      border-color: transparent;
     }
 
     &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 26%, transparent);
+      outline: 2px solid var(--focus-ring, var(--primary-color));
+      outline-offset: 1px;
     }
-  }
-
-  .mobile-menu-btn {
-    display: none;
-    flex-shrink: 0;
   }
 
   .language-menu,
@@ -173,8 +142,8 @@
   .language-menu-popover,
   .theme-menu-popover {
     position: absolute;
-    top: calc(100% + 12px);
-    right: 0;
+    bottom: calc(100% + 8px);
+    left: 0;
     z-index: $z-dropdown + 2;
     border: 1px solid color-mix(in srgb, var(--border-color) 74%, transparent);
     background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
@@ -359,7 +328,7 @@
   flex-direction: column;
   gap: $spacing-sm;
   flex-shrink: 0;
-  overflow-y: auto;
+  overflow: visible;
   background: var(--sidebar-bg, var(--bg-primary));
   border: 0;
   border-right: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
@@ -432,6 +401,17 @@
       padding-left: 0;
       border-left: 0;
     }
+
+    .sidebar-footer,
+    .sidebar-footer-actions {
+      flex-direction: column;
+    }
+
+    .language-menu-popover,
+    .theme-menu-popover {
+      bottom: 0;
+      left: calc(100% + 12px);
+    }
   }
 
   .sidebar-header {
@@ -484,8 +464,15 @@
   .nav-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 20px;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .nav-group {
@@ -753,7 +740,10 @@
 .main-content {
   flex: 1 0 auto;
   min-height: 100%;
-  padding: 70px clamp(20px, 3vw, 48px) 40px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px clamp(24px, 4vw, 56px) 64px;
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
@@ -762,13 +752,15 @@
   &.main-content-logs {
     flex: 1 1 auto;
     min-height: 0;
-    padding: 70px clamp(20px, 3vw, 48px) 24px;
+    max-width: none;
+    padding: 40px clamp(24px, 4vw, 56px) 24px;
     overflow: hidden;
   }
 
   &.main-content-plugin-resource {
     flex: 1 1 auto;
     min-height: 0;
+    max-width: none;
     padding: 0;
     gap: 0;
     overflow: hidden;
@@ -796,46 +788,28 @@
   }
 
   .main-header {
-    .sidebar-toggle-floating {
-      display: none;
-    }
-
-    .header-actions {
-      top: var(--shell-gutter);
-      right: var(--shell-gutter);
-      max-width: calc(
-        100vw - var(--shell-gutter) - var(--shell-gutter) - var(--floating-control-size) - 14px
-      );
-      padding: 5px;
-      gap: 2px;
-      border-radius: 14px;
-    }
-
     .mobile-sidebar-actions {
       display: inline-flex;
-      top: var(--shell-gutter);
-      left: var(--shell-gutter);
-      padding: 5px;
-      gap: 2px;
-      border-radius: 14px;
     }
 
     .mobile-menu-btn {
       display: inline-flex;
     }
+  }
 
-    .language-menu-popover {
-      right: auto;
-      left: 0;
+  // The menu button stays pinned top-left over the open drawer; keep the brand clear of it.
+  .sidebar .sidebar-header {
+    padding-left: calc(var(--floating-control-size) + 16px);
+  }
+
+  .sidebar-footer {
+    .sidebar-collapse-btn {
+      display: none;
     }
 
     .theme-menu-popover {
-      right: 0;
-      left: auto;
-      transform: none;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      justify-content: stretch;
       width: min(188px, calc(100vw - 16px));
     }
 
@@ -972,17 +946,6 @@
   }
 }
 
-@keyframes shellChromeIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -6px, 0) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @keyframes shellFadeIn {
   from {
     opacity: 0;
@@ -998,12 +961,7 @@
       animation: shellSidebarIn 560ms var(--ease-out-strong) 60ms both;
     }
 
-    .main-header .header-actions {
-      transform-origin: top right;
-      animation: shellChromeIn 460ms var(--ease-out-strong) 160ms both;
-    }
-
-    .main-header .sidebar-toggle-floating {
+    .sidebar-footer {
       animation: shellFadeIn 360ms ease 260ms both;
     }
   }

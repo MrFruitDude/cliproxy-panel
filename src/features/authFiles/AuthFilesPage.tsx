@@ -6,6 +6,8 @@ import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealOnScroll } from '@/hooks/motion';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { IconPlus, IconUpload } from '@/components/ui/icons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StackedColumns } from '@/components/ui/StackedColumns';
@@ -33,8 +35,6 @@ import { AuthFilesToolbar } from '@/features/authFiles/components/AuthFilesToolb
 import { BatchActionBar } from '@/features/authFiles/components/BatchActionBar';
 import { ModelRulesEntry } from '@/features/authFiles/components/ModelRulesEntry';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
-import { VaultHeader } from '@/features/authFiles/components/VaultHeader';
-import { VaultPulse } from '@/features/authFiles/components/VaultPulse';
 import { invalidateAuthFileDerivedCaches } from '@/features/authFiles/cacheInvalidation';
 import { getAuthFileListResults } from '@/features/authFiles/logic';
 import { useAuthFilesData } from '@/features/authFiles/hooks/useAuthFilesData';
@@ -481,10 +481,17 @@ export function AuthFilesPage() {
     batchStatusUpdating ||
     selectedHasStatusUpdating;
 
-  /* ---------- 头部遥测计数 ---------- */
+  /* ---------- Header count summary ---------- */
 
-  const activeCount = useMemo(() => files.filter((file) => file.disabled !== true).length, [files]);
   const problemCount = useMemo(() => files.filter(isProblemAuthFile).length, [files]);
+  const headerSummary = loading
+    ? undefined
+    : [
+        t('auth_files.meta_total', { count: files.length }),
+        problemCount > 0 ? t('auth_files.meta_problem', { count: problemCount }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
 
   /* ---------- 首屏卡片一次性级联入场 ----------
    * 首批数据渲染后立即翻转 cardsAnimated；已挂载的卡片在挂载时捕获过
@@ -600,22 +607,27 @@ export function AuthFilesPage() {
 
   return (
     <div className={styles.page}>
-      <VaultHeader
-        syncingModelCatalog={syncingModelCatalog}
-        onSyncModelCatalog={() => void syncModelCatalog()}
-        modelCatalogSyncDisabled={connectionStatus !== 'connected'}
-        totalCount={files.length}
-        activeCount={activeCount}
-        problemCount={problemCount}
-        loading={loading}
-        refreshing={refreshing}
-        uploading={uploading}
-        disableControls={disableControls}
-        onUpload={handleUploadClick}
-        onRefresh={() => void handleHeaderRefresh()}
-        refreshingCredentials={refreshingAllCredentials}
-        credentialRefreshDisabled={Object.keys(manualRefreshing).length > 0}
-        onRefreshCredentials={handleRefreshAllCredentials}
+      <PageHeader
+        className={styles.header}
+        title={t('auth_files.title')}
+        description={headerSummary}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={handleUploadClick}
+              disabled={disableControls}
+              loading={uploading}
+            >
+              {!uploading && <IconUpload size={15} />}
+              {t('auth_files.upload_button')}
+            </Button>
+            <Button onClick={() => navigate('/oauth')}>
+              <IconPlus size={15} />
+              {t('auth_files.add_account_button')}
+            </Button>
+          </>
+        }
       />
       <AuthFileRefreshResults results={refreshResults} onClose={closeRefreshResults} />
       <input
@@ -626,8 +638,6 @@ export function AuthFilesPage() {
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
-
-      <VaultPulse files={files} statusBarCache={statusBarCache} />
 
       <section className={styles.workbench} aria-label={t('auth_files.title_section')}>
         <ProviderTabs
@@ -658,6 +668,17 @@ export function AuthFilesPage() {
           onPageSizeCommit={commitPageSizeInput}
           layout={layout}
           onLayoutChange={setLayout}
+          refreshing={refreshing}
+          refreshDisabled={loading || refreshing}
+          onRefresh={() => void handleHeaderRefresh()}
+          syncingModelCatalog={syncingModelCatalog}
+          modelCatalogSyncDisabled={connectionStatus !== 'connected'}
+          onSyncModelCatalog={() => void syncModelCatalog()}
+          refreshingCredentials={refreshingAllCredentials}
+          credentialRefreshDisabled={
+            disableControls || loading || Object.keys(manualRefreshing).length > 0
+          }
+          onRefreshCredentials={handleRefreshAllCredentials}
           deleteLabel={deleteAllButtonLabel}
           deleteDisabled={disableControls || loading || deletingAll || selectableNames.length === 0}
           deleteLoading={deletingAll}
@@ -673,7 +694,7 @@ export function AuthFilesPage() {
         {loading ? (
           <div className={gridClasses} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={206} rounded={14} />
+              <Skeleton key={index} height={206} rounded={12} />
             ))}
           </div>
         ) : isFirstRunEmpty ? (

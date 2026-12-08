@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-$quota-font-size: 11.5px;
+$quota-font-size: 13px;
 
 /* ============================================================
  * 认证文件卡片的配额区外衣。
@@ -13,25 +13,25 @@ $quota-font-size: 11.5px;
 
 /* ---------- 宿主 ---------- */
 
+/* A plain section of the card under a hairline: no box of its own. */
 .quotaSection {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 10px 11px;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
-  background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
 }
 
 .quotaMessage {
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 20px;
   color: var(--text-tertiary);
-  text-align: center;
-  padding: 5px 4px;
+  text-align: left;
+  padding: 0;
 }
 
 button.quotaMessageAction {
@@ -67,7 +67,7 @@ button.quotaMessageAction {
 
 .quotaResetCreditButton {
   font-size: $quota-font-size;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 
   // Button wraps its icon and label in the final content span.
@@ -97,7 +97,7 @@ button.quotaMessageAction {
 .quotaModel {
   min-width: 0;
   font-size: $quota-font-size;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
   @include text-ellipsis;
 }
@@ -133,14 +133,14 @@ button.quotaMessageAction {
   align-items: baseline;
   gap: 6px;
   flex-shrink: 0;
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .quotaPercent {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -161,11 +161,11 @@ button.quotaMessageAction {
 
 .quotaResetRelativeSoon {
   color: var(--warning-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .quotaAmount {
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -210,11 +210,10 @@ button.quotaMessageAction {
 .codexPlanItem {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: $radius-full;
-  border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
 }
 
 .codexPlanLabel {
@@ -224,16 +223,16 @@ button.quotaMessageAction {
 }
 
 .codexPlanValue {
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .premiumPlanValue {
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--amber-text);
 }
 
@@ -244,9 +243,9 @@ button.quotaMessageAction {
  * 浅色取青玉墨 #4f5a3c（对白底约 7:1）；深色取羊脂白 #e6dec4，
  * 两者都是玉的颜色，与 amber 的金色明确区分。 */
 .elitePlanValue {
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-size: $quota-font-size;
-  font-weight: 650;
+  font-weight: 500;
   color: #4f5a3c;
 }
 
@@ -262,9 +261,8 @@ button.quotaMessageAction {
   gap: 6px;
 
   & + & {
-    margin-top: 3px;
-    padding-top: 8px;
-    border-top: 1px dashed color-mix(in srgb, var(--border-color) 80%, transparent);
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
   }
 }
 
@@ -276,31 +274,29 @@ button.quotaMessageAction {
 }
 
 .antigravityQuotaGroupTitle {
-  font-family: $font-mono;
-  font-size: $quota-font-size;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-tertiary);
 }
 
 /* ---------- Codex 重置积分 ---------- */
 
+/* Flat: a hairline above instead of a bordered box inside the card. */
 .codexResetCredits {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 9px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
 }
 
 .codexResetCreditsTitle {
-  font-family: $font-mono;
-  font-size: $quota-font-size;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-tertiary);
 }
 
@@ -314,14 +310,12 @@ button.quotaMessageAction {
   font-weight: 400;
 }
 
-/* The compact host's credit rows have no border of their own, so the emphasis
-   is carried by a left rule and a tint rather than a border-colour swap. */
+/* Status colour on the text only: an expiring credit reads in the warning ink. */
 .codexResetCreditRowSoon {
-  padding: 2px 6px;
-  margin: 0 -6px;
-  border-left: 2px solid var(--warning-border);
-  border-radius: $radius-sm;
-  background-color: var(--warning-bg);
+  .codexResetCreditLabel,
+  .codexResetCreditTime {
+    color: var(--warning-text);
+  }
 }
 
 .codexResetCreditLabel {
@@ -334,7 +328,7 @@ button.quotaMessageAction {
   flex-shrink: 0;
   margin-left: auto;
   white-space: nowrap;
-  font-family: $font-mono;
+  font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }

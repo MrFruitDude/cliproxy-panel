@@ -1,6 +1,7 @@
 @use '../../../styles/mixins' as *;
 
-/* 工具栏：高频操作区，无入场动画；控件统一 32px 高的药丸语汇 */
+/* Toolbar: high-frequency controls with no entrance motion. Controls are 32px, radius 8,
+   edged by the shared control ring. */
 
 .toolbar {
   display: flex;
@@ -18,19 +19,19 @@
   flex: 1 1 240px;
   min-width: 180px;
   max-width: 340px;
-  height: 34px;
+  height: 32px;
   padding: 0 10px 0 32px;
-  border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-radius: 8px;
+  border: 0;
+  background: var(--bg-primary);
+  box-shadow: var(--control-ring);
   box-sizing: border-box;
-  transition:
-    border-color var(--dur-hover) var(--ease-out-strong),
-    box-shadow var(--dur-hover) var(--ease-out-strong);
+  transition: box-shadow var(--dur-hover) var(--ease-out-strong);
 
   &:focus-within {
-    border-color: var(--border-hover);
-    box-shadow: 0 0 0 3px var(--primary-10);
+    box-shadow:
+      var(--control-ring),
+      0 0 0 3px var(--primary-10);
   }
 }
 
@@ -94,11 +95,12 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  border: 1px solid var(--border-color);
+  border: 0;
   background: var(--bg-primary);
+  box-shadow: var(--control-ring);
   color: var(--text-secondary);
   cursor: pointer;
   transition:
@@ -126,14 +128,15 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: $radius-full;
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--bg-primary);
+  box-shadow: var(--control-ring);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
   transition:
@@ -165,18 +168,17 @@
   transition: transform var(--dur-hover) var(--ease-out-strong);
 }
 
-/* 有筛选生效：墨色描边 + 实色文字，一眼可见「列表被收窄了」 */
+/* An active filter: ink text on the recessed fill, so a narrowed list is visible at a glance. */
 .pillActive {
   color: var(--text-primary);
-  border-color: color-mix(in srgb, var(--text-primary) 45%, transparent);
-  background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-secondary));
+  background: var(--bg-tertiary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pill:hover:not(:disabled),
   .iconToggle:hover {
     color: var(--text-primary);
-    border-color: var(--border-hover);
+    background: var(--bg-quinary);
   }
 
   .searchClear:hover {
@@ -214,9 +216,9 @@
   padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   color: var(--text-primary);
-  font-size: 12.5px;
+  font-size: 13px;
   outline: none;
 
   &:focus {

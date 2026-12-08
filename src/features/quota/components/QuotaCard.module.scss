@@ -1,32 +1,20 @@
 @use '../../../styles/mixins' as *;
 
 /* ============================================================
- * 额度卡片 — 继承凭证卡 statTile 配方（14px 圆角 / 1px 边框 / 82% 透感纸面）。
- * 提供商身份只由图标承载（混合网格下五色渐变卡底会互相打架，已退役）。
- * 遥测内容一律 mono + tabular-nums。
+ * Quota card (streamline): white card edged by the 1px ring, 20px padding, no nested boxes.
+ * Hierarchy: file name, plan line, limit rows; quiet actions under a hairline.
+ * Provider identity is carried by the icon only. Mono only for the file name.
  * ============================================================ */
 
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  padding: 15px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
-  transition:
-    transform var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    box-shadow var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-hover);
-    box-shadow: 0 12px 26px -14px rgb(0 0 0 / 0.16);
-  }
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
 }
 
 /* 首次数据到达时的一次性级联入场；切 tab / 翻页 / 刷新不重播 */
@@ -47,7 +35,7 @@
 .head {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -56,10 +44,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
 }
 
 .icon {
@@ -71,16 +59,15 @@
 
 .iconFallback {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .fileName {
   min-width: 0;
-  font-family: $font-mono;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-primary);
   @include text-ellipsis;
 }
@@ -88,12 +75,12 @@
 /* ---------- Compact layout: glance card and its details toggle ---------- */
 
 .cardGlance {
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 16px;
 }
 
 .cardGlance .body {
-  gap: 6px;
+  gap: 8px;
 }
 
 .glanceToggle {
@@ -105,14 +92,14 @@
   height: 26px;
   margin-left: auto;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 0;
+  border-radius: 6px;
   background: none;
   color: var(--text-tertiary);
   cursor: pointer;
   transition:
     color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
   svg {
     display: block;
@@ -131,7 +118,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .glanceToggle:hover {
-    border-color: var(--border-color);
+    background: var(--bg-tertiary);
     color: var(--text-primary);
   }
 }
@@ -141,29 +128,30 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 12px;
   min-width: 0;
 }
 
-/* ---------- idle：整块 body 即点击加载的落点 ---------- */
+/* ---------- idle: the whole body is the click-to-load target (flat, no nested box) ---------- */
 
 .idleBody {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 76px;
-  padding: 12px 10px;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  width: calc(100% + 20px);
   cursor: pointer;
-  border: 1px dashed var(--border-color);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 8px;
   background: none;
   color: var(--text-tertiary);
+  text-align: left;
   transition:
     transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out),
-    border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
+    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
     color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
   &:disabled {
@@ -183,9 +171,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .idleBody:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
-    border-style: solid;
-    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
   }
 }
 
@@ -195,10 +182,8 @@
 }
 
 .idleHint {
-  font-family: $font-mono;
-  font-size: 11.5px;
-  line-height: 1.5;
-  text-align: center;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 /* ---------- loading：双幽灵行骨架 ---------- */
@@ -249,7 +234,7 @@
 
 .skeletonTrack {
   width: 100%;
-  height: 6px;
+  height: 4px;
 }
 
 .srOnly {
@@ -266,14 +251,11 @@
 
 /* ---------- error ---------- */
 
+/* Status colour on the message text only; no tinted box inside the card. */
 .errorStrip {
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--viz-failure);
-  background: color-mix(in srgb, var(--viz-failure) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--viz-failure) 32%, transparent);
-  border-radius: 9px;
-  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--danger-color);
   overflow-wrap: anywhere;
 }
 
@@ -282,23 +264,27 @@
 .actionRow {
   display: flex;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
 }
 
-/* 安静描边药丸（与凭证卡图标动作同族：hover 才显色块） */
+/* Quiet text buttons: colour and a recessed fill only on hover. */
 .actionPill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  min-height: 28px;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-full;
+  border: 0;
+  border-radius: 6px;
   background: none;
-  padding: 5px 11px;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.4;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--text-secondary);
   white-space: nowrap;
   transition:
@@ -324,8 +310,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .actionPill:hover:not(:disabled) {
-    border-color: var(--border-hover);
-    background: color-mix(in srgb, var(--bg-tertiary) 55%, transparent);
+    background: var(--bg-tertiary);
     color: var(--text-primary);
   }
 }
@@ -341,7 +326,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
   .idleBody,
   .actionPill,
   .glanceToggle,

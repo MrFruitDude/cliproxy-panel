@@ -4,9 +4,6 @@ import { FIELDS_ROOT_CLASS } from './fields/FieldPrimitives';
 import styles from './SectionCard.module.scss';
 
 export type SectionCardProps = {
-  /** 分区序号（01–07）。常用 tab 是别名视图，不传即不显示。 */
-  indexLabel?: string;
-  icon?: ReactNode;
   title: ReactNode;
   /** 分区说明：默认收进标题后的 InfoTip，不占版面。 */
   description?: ReactNode;
@@ -19,11 +16,9 @@ export type SectionCardProps = {
 
 /**
  * 分区卡片：自然高度纵向流（替代旧的固定高度滚动吸附轮播）。
- * 表面配方与全站卡片一致：14px 圆角 / 1px 描边 / 82% color-mix。
+ * 一张平静的白卡：12px 圆角 / 1px 描边，无序号与图标徽标。
  */
 export function SectionCard({
-  indexLabel,
-  icon,
   title,
   description,
   keepDescriptionVisible = false,
@@ -32,17 +27,7 @@ export function SectionCard({
 }: SectionCardProps) {
   return (
     <section className={`${styles.card} ${animateIn ? styles.cardEnter : ''}`}>
-      <header
-        className={
-          description && keepDescriptionVisible
-            ? `${styles.header} ${styles.headerWithDescription}`
-            : styles.header
-        }
-      >
-        <div className={styles.badges}>
-          {indexLabel ? <span className={styles.indexBadge}>{indexLabel}</span> : null}
-          {icon ? <span className={styles.iconBadge}>{icon}</span> : null}
-        </div>
+      <header className={styles.header}>
         <div className={styles.heading}>
           <div className={styles.titleLine}>
             <h2 className={styles.title}>{title}</h2>

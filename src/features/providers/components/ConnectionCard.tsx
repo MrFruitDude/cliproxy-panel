@@ -32,8 +32,8 @@ interface ConnectionCardProps {
 const CLAUDE_DEFAULT_BASE_URL = 'https://api.anthropic.com';
 
 /**
- * Connection card. Editing is the primary action, so the whole surface opens the editor;
- * the group switch sits top-right as the one control that acts in place.
+ * One connection as a row. Editing is the primary action, so the whole row opens the editor;
+ * the group switch at the end is the one control that acts in place.
  */
 export function ConnectionCard({
   connection,
@@ -102,7 +102,7 @@ export function ConnectionCard({
 
   return (
     <article className={cardClass} aria-labelledby={titleId}>
-      <div className={styles.body}>
+      <div className={styles.identity}>
         <div className={styles.head}>
           <h3 className={styles.titleWrap}>
             <button
@@ -118,22 +118,11 @@ export function ConnectionCard({
             </button>
           </h3>
           <IconPencil size={13} className={styles.editHint} aria-hidden="true" />
-          <div className={styles.cardControl}>
-            <ToggleSwitch
-              checked={enabled}
-              disabled={disableMutations || keyCount === 0}
-              onChange={(value) => onToggleDisabled(!value)}
-              ariaLabel={t(
-                enabled
-                  ? 'providersPage.connections.disableKeys'
-                  : 'providersPage.connections.enableKeys',
-                { name: connection.title }
-              )}
-            />
-          </div>
         </div>
         <div className={styles.sub}>{keySummary}</div>
+      </div>
 
+      <div className={styles.details}>
         <div
           className={styles.endpoint}
           title={
@@ -143,11 +132,12 @@ export function ConnectionCard({
         >
           {endpoint}
         </div>
-
         {chips.length > 0 ? <div className={styles.chips}>{chips}</div> : null}
+      </div>
 
+      <div className={`${styles.health} ${usage ? styles.cardControl : ''}`}>
         {usage ? (
-          <div className={`${styles.health} ${styles.cardControl}`}>
+          <>
             <div className={styles.healthHead}>
               <span className={styles.healthLabel}>{t('providersPage.card.requests')}</span>
               <span className={styles.healthCounts}>
@@ -160,8 +150,22 @@ export function ConnectionCard({
               </span>
             </div>
             <ProviderStatusBar statusData={usage.statusData} styles={statusBarStyles} />
-          </div>
+          </>
         ) : null}
+      </div>
+
+      <div className={`${styles.actions} ${styles.cardControl}`}>
+        <ToggleSwitch
+          checked={enabled}
+          disabled={disableMutations || keyCount === 0}
+          onChange={(value) => onToggleDisabled(!value)}
+          ariaLabel={t(
+            enabled
+              ? 'providersPage.connections.disableKeys'
+              : 'providersPage.connections.enableKeys',
+            { name: connection.title }
+          )}
+        />
       </div>
     </article>
   );

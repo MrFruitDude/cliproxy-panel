@@ -277,7 +277,7 @@ export function StorePluginRowSkeleton({ layout }: { layout: StoreLayout }) {
       className={`${rowStyles.row} ${styles.row} ${layout === 'cards' ? styles.card : ''}`}
       aria-hidden="true"
     >
-      <Skeleton width={40} height={40} rounded={10} />
+      <Skeleton width={40} height={40} rounded={8} />
       <div className={`${rowStyles.text} ${styles.skeletonText}`}>
         <Skeleton width="34%" height={14} rounded={4} />
         <Skeleton width="78%" height={12} rounded={4} />
@@ -288,7 +288,7 @@ export function StorePluginRowSkeleton({ layout }: { layout: StoreLayout }) {
           <Skeleton width={32} height={32} rounded={8} />
         </span>
         <span className={styles.skeletonPill}>
-          <Skeleton width={80} height={28} rounded={999} />
+          <Skeleton width={80} height={32} rounded={8} />
         </span>
       </div>
     </div>

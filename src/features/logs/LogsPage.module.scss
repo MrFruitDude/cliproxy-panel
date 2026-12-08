@@ -1,54 +1,45 @@
 @use '../../styles/mixins' as *;
 
 .container {
-  --log-control-height: 40px;
+  --log-control-height: 36px;
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-width: 0;
   min-height: 0;
 }
 
 .pageHeader {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
   flex: none;
-}
-
-.pageTitle {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 28px;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  margin-bottom: 0;
 }
 
 .tabBar {
   display: inline-flex;
-  gap: 4px;
+  align-self: flex-start;
+  gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg-tertiary);
 }
 
 .tabItem {
   @include button-reset;
-  padding: 8px 14px;
-  border-radius: 7px;
+  padding: 5px 12px;
+  border-radius: 6px;
   color: var(--text-secondary);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 500;
+  line-height: 20px;
   cursor: pointer;
 }
 
 .tabActive {
   background: var(--bg-primary);
   color: var(--text-primary);
-  box-shadow: 0 1px 3px var(--border-color);
+  box-shadow: var(--shadow);
 }
 
 .container button:focus-visible,
@@ -83,15 +74,34 @@
   box-shadow: none;
 }
 
+.noticeWarn,
+.noticeError {
+  flex: none;
+  max-height: 15vh;
+  overflow: auto;
+  padding: 10px 16px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.noticeWarn {
+  color: var(--warning-text);
+}
+.noticeError {
+  color: var(--error-color);
+  overflow-wrap: anywhere;
+}
+.errorBody > .noticeWarn,
+.errorBody > .noticeError,
+.errorLogViewer > .noticeError {
+  padding: 0;
+}
+
 .logCard {
   position: relative;
 
-  > :global(.error-box),
-  > :global(.status-badge) {
-    flex: none;
-    margin: 8px 12px;
-    max-height: 15vh;
-    overflow: auto;
+  > .noticeWarn,
+  > .noticeError {
+    border-bottom: 1px solid var(--border-color);
   }
 }
 
@@ -101,7 +111,7 @@
   flex: none;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-color);
 
   :global(.form-group) {
@@ -124,6 +134,7 @@
   border-radius: 8px;
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
@@ -182,11 +193,9 @@
 }
 
 .filterPanelCount {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--bg-tertiary);
-  color: var(--primary-color);
-  font-size: 11px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .toolbar {
@@ -202,13 +211,15 @@
   flex: none;
   width: var(--log-control-height);
   padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
   > span {
     display: flex;
   }
   &[aria-pressed='true'] {
-    color: var(--primary-color);
-    border-color: var(--primary-color);
-    background: color-mix(in srgb, var(--primary-color) 10%, var(--bg-primary));
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
   }
 }
 
@@ -244,9 +255,9 @@
   gap: 8px;
 }
 .filterChipLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 .filterChipList {
   display: flex;
@@ -260,11 +271,12 @@
 .filterChip {
   @include button-reset;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   cursor: pointer;
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -274,9 +286,10 @@
   }
 }
 .filterChipActive {
-  color: var(--primary-color);
-  border-color: var(--primary-color);
-  background: color-mix(in srgb, var(--primary-color) 8%, var(--bg-primary));
+  color: var(--text-primary);
+  font-weight: 500;
+  border-color: transparent;
+  background: var(--bg-tertiary);
 }
 
 .viewerArea {
@@ -305,13 +318,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 20px;
-  padding: 7px 12px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 11px;
+  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: 12px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
-  background: var(--bg-secondary);
 }
 .readStatus {
   display: flex;
@@ -335,8 +348,9 @@
   flex: none;
   max-height: 12vh;
   overflow: auto;
-  padding: 6px 12px;
-  background: var(--warning-bg);
+  padding: 8px 16px;
+  color: var(--warning-text);
+  border-top: 1px solid var(--border-color);
   &:empty {
     display: none;
   }
@@ -347,7 +361,7 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  box-shadow: 0 2px 12px var(--border-color);
+  box-shadow: var(--shadow);
   white-space: nowrap;
 }
 
@@ -357,11 +371,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 11px;
-  background: var(--bg-secondary);
+  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: 12px;
 }
 .loadMoreStats {
   display: flex;
@@ -369,7 +383,7 @@
   flex-wrap: wrap;
 }
 .loadMoreCount {
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 .logList {
   padding-block: 8px;
@@ -401,7 +415,7 @@
 .rawLog,
 .logRow,
 .errorLogContent {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   line-height: 1.65;
   font-variant-numeric: tabular-nums;
@@ -420,9 +434,6 @@
   padding: 4px 12px 4px 16px;
   border-left: 2px solid transparent;
   color: var(--text-primary);
-  &:nth-child(even) {
-    background: color-mix(in srgb, var(--bg-secondary) 20%, transparent);
-  }
 }
 .rowWarn {
   border-left-color: var(--warning-color);
@@ -452,9 +463,7 @@
   line-height: 20px;
 }
 .badge {
-  padding: 0 5px;
-  border-radius: 4px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .pill {
   color: var(--text-secondary);
@@ -465,35 +474,35 @@
   @include text-ellipsis;
 }
 .requestIdBadge {
+  @include button-reset;
   font-family: inherit;
-  color: var(--primary-color);
-  background: transparent;
-  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-color);
+  text-underline-offset: 3px;
   cursor: pointer;
+  &:hover {
+    color: var(--text-primary);
+  }
 }
 .statusSuccess {
   color: var(--success-badge-text);
-  background: var(--success-badge-bg);
 }
 .statusInfo,
 .levelInfo {
-  color: var(--info-color);
-  background: color-mix(in srgb, var(--info-color) 8%, transparent);
+  color: var(--text-secondary);
 }
 .statusWarn,
 .levelWarn {
   color: var(--warning-text);
-  background: var(--warning-bg);
 }
 .statusError,
 .levelError {
   color: var(--failure-badge-text);
-  background: var(--failure-badge-bg);
 }
 .levelDebug,
 .levelTrace {
-  color: var(--text-secondary);
-  background: var(--bg-secondary);
+  color: var(--text-tertiary);
 }
 .statusBadge {
   font-variant-numeric: tabular-nums;
@@ -502,7 +511,7 @@
   color: var(--text-primary);
 }
 .path {
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .message {
@@ -526,28 +535,62 @@
 }
 
 .errorCard {
-  padding: 16px;
+  padding: 0;
 }
 .errorBody {
-  gap: 12px;
+  gap: 0;
+  > .noticeWarn,
+  > .noticeError {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
+  }
 }
 .errorPanel {
   flex: 1;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  :global(.item-meta) {
-    flex: 1 1 240px;
-    min-width: 0;
+  > :global(.hint) {
+    padding: 24px 20px;
   }
-  :global(.item-title) {
-    overflow-wrap: anywhere;
-    font-family: ui-monospace, monospace;
-    font-size: 13px;
+}
+.errorList {
+  display: flex;
+  flex-direction: column;
+}
+.errorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 20px;
+  & + & {
+    border-top: 1px solid var(--border-color);
   }
-  :global(.item-actions) {
-    flex-wrap: wrap;
-  }
+}
+.errorMeta {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.errorName {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 500;
+}
+.errorSub {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .errorLogViewer {
   display: flex;
@@ -559,7 +602,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 .errorLogContent {
@@ -567,9 +610,8 @@
   padding: 12px;
   max-height: 58dvh;
   overflow: auto;
-  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
   color: var(--text-primary);
   white-space: pre;
 }
@@ -594,7 +636,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .logRow:hover {
-    background: color-mix(in srgb, var(--primary-color) 5%, var(--bg-primary));
+    background: var(--bg-secondary);
   }
   .copyButton {
     opacity: 0;
@@ -607,7 +649,7 @@
     color: var(--text-primary);
   }
   .filterChip:hover:not(:disabled) {
-    border-color: var(--primary-color);
+    color: var(--text-primary);
   }
 }
 
@@ -624,16 +666,6 @@
   .container {
     --log-control-height: 36px;
     gap: 16px;
-  }
-  .pageHeader {
-    gap: 8px 12px;
-  }
-  .pageTitle {
-    font-size: 18px;
-  }
-  .tabItem {
-    padding: 6px 8px;
-    font-size: 12px;
   }
   .filters {
     padding: 12px;
@@ -675,12 +707,6 @@
   .container {
     --log-control-height: 36px;
     gap: 12px;
-  }
-  .pageHeader {
-    gap: 8px;
-  }
-  .pageTitle {
-    font-size: 18px;
   }
   .statusBar {
     padding-block: 3px;

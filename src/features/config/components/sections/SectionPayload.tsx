@@ -6,7 +6,6 @@ import {
   hasPayloadParamValidationErrors,
 } from '@/hooks/useVisualConfig';
 import type { PayloadFilterRule, PayloadReplaceRule, PayloadRule } from '@/types/visualConfig';
-import { CONFIG_TAB_ICONS, SECTION_INDEX_LABELS } from '../../constants';
 import type { ConfigSectionProps } from '../../types';
 import { SectionCard } from '../SectionCard';
 import { FieldAnchor, FieldStack } from '../fields/FieldPrimitives';
@@ -14,7 +13,6 @@ import { PayloadFilterRulesEditor } from '../blocks/PayloadFilterRulesEditor';
 import { PayloadReplaceRulesEditor } from '../blocks/PayloadReplaceRulesEditor';
 import { PayloadRulesEditor } from '../blocks/PayloadRulesEditor';
 
-const Icon = CONFIG_TAB_ICONS.payload;
 
 type ValidatedGroup =
   | 'payloadDefaultRules'
@@ -85,8 +83,6 @@ export function SectionPayload({ values, disabled, animateIn, onChange }: Config
 
   return (
     <SectionCard
-      indexLabel={SECTION_INDEX_LABELS.payload}
-      icon={<Icon size={16} />}
       title={t('config_management.visual.sections.payload.title')}
       animateIn={animateIn}
     >

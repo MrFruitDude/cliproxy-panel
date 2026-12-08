@@ -20,7 +20,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
   border: 0;
   background: none;
@@ -28,7 +28,7 @@
   padding: 8px 12px 11px;
   border-radius: 8px 8px 0 0;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
   transition:
@@ -38,11 +38,10 @@
   &::after {
     content: '';
     position: absolute;
-    left: 10px;
-    right: 10px;
+    left: 12px;
+    right: 12px;
     bottom: -1px;
     height: 2px;
-    border-radius: $radius-full;
     background: transparent;
     transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
   }
@@ -65,16 +64,14 @@
 @media (hover: hover) and (pointer: fine) {
   .tab:hover:not(:disabled) {
     color: var(--text-primary);
-    background: color-mix(in srgb, var(--bg-tertiary) 55%, transparent);
   }
 }
 
 .tabActive {
   color: var(--text-primary);
-  font-weight: 650;
 
   &::after {
-    background: var(--primary-color);
+    background: var(--text-primary);
   }
 
   /* 整体禁用（保存中）时激活 tab 仍保持完整对比度 */
@@ -83,30 +80,17 @@
   }
 }
 
-.tabGlyph {
-  flex-shrink: 0;
-  color: var(--text-tertiary);
-
-  .tabActive & {
-    color: var(--text-primary);
-  }
-}
-
 .tabLabel {
   line-height: 1.4;
 }
 
-/* 校验错误徽章：mono 数字，失败色（数据墨水走 --viz-*） */
+/* 校验错误数：纯红色文字，无底色 */
 .tabBadge {
-  font-family: $font-mono;
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.6;
   color: var(--viz-failure);
-  padding: 0 6px;
-  border-radius: $radius-full;
-  background: color-mix(in srgb, var(--viz-failure) 12%, transparent);
 }
 
 /* 待保存脏点：6px 琥珀 */

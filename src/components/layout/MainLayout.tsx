@@ -1,4 +1,4 @@
-import { Gauge } from 'lucide-react';
+import { House } from 'lucide-react';
 import {
   ReactNode,
   RefObject,
@@ -28,7 +28,6 @@ import {
   IconSidebarConfig,
   IconSidebarDashboard,
   IconSidebarLogs,
-  IconSidebarOauth,
   IconSidebarPlugins,
   IconSidebarProviders,
   IconSidebarQuickStart,
@@ -62,12 +61,11 @@ import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sideba
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
-  overview: <Gauge size={18} strokeWidth={1.75} aria-hidden />,
+  overview: <House size={18} strokeWidth={1.75} aria-hidden />,
   dashboard: <IconSidebarDashboard size={18} />,
   quickStart: <IconSidebarQuickStart size={18} />,
   aiProviders: <IconSidebarProviders size={18} />,
   authFiles: <IconSidebarAuthFiles size={18} />,
-  oauth: <IconSidebarOauth size={18} />,
   quota: <IconSidebarQuota size={18} />,
   routing: <IconSidebarRouting size={18} />,
   plugins: <IconSidebarPlugins size={18} />,
@@ -104,7 +102,7 @@ const NAV_TOOLTIP_VIEWPORT_MARGIN = 8;
 
 interface SidebarNavGroup {
   id: string;
-  labelKey: string;
+  labelKey?: string;
   items: SidebarNavItem[];
 }
 
@@ -619,10 +617,11 @@ export function MainLayout() {
     icon: sidebarIcons.quickStart,
   };
 
+  // One flat list for daily work, a small "Manage" group for settings. OAuth sign-in lives on
+  // the Accounts page ("Add account"), so it no longer needs its own entry.
   const navGroups: SidebarNavGroup[] = [
     {
       id: 'operate',
-      labelKey: 'nav_groups.operate',
       items: [
         {
           path: '/',
@@ -636,19 +635,6 @@ export function MainLayout() {
           metaKey: 'nav_meta.dashboard',
           icon: sidebarIcons.dashboard,
         },
-        ...(!isApiKeyFunConfigured ? [quickStartNavItem] : []),
-      ],
-    },
-    {
-      id: 'gateway',
-      labelKey: 'nav_groups.gateway',
-      items: [
-        {
-          path: '/ai-providers',
-          labelKey: 'nav.ai_providers',
-          metaKey: 'nav_meta.ai_providers',
-          icon: sidebarIcons.aiProviders,
-        },
         {
           path: '/auth-files',
           labelKey: 'nav.auth_files',
@@ -661,29 +647,23 @@ export function MainLayout() {
           icon: sidebarIcons.authFiles,
         },
         {
-          path: '/oauth',
-          labelKey: 'nav.oauth',
-          metaKey: 'nav_meta.oauth',
-          icon: sidebarIcons.oauth,
+          path: '/quota',
+          labelKey: 'nav.quota_management',
+          metaKey: 'nav_meta.quota_management',
+          icon: sidebarIcons.quota,
         },
+        {
+          path: '/ai-providers',
+          labelKey: 'nav.ai_providers',
+          metaKey: 'nav_meta.ai_providers',
+          icon: sidebarIcons.aiProviders,
+        },
+        ...(isApiKeyFunConfigured ? [quickStartNavItem] : []),
         {
           path: '/routing',
           labelKey: 'nav.routing',
           metaKey: 'nav_meta.routing',
           icon: sidebarIcons.routing,
-        },
-        ...(isApiKeyFunConfigured ? [quickStartNavItem] : []),
-      ],
-    },
-    {
-      id: 'observe',
-      labelKey: 'nav_groups.observe',
-      items: [
-        {
-          path: '/quota',
-          labelKey: 'nav.quota_management',
-          metaKey: 'nav_meta.quota_management',
-          icon: sidebarIcons.quota,
         },
         {
           path: '/logs',
@@ -1010,29 +990,6 @@ export function MainLayout() {
       }`}
     >
       <header className="main-header" ref={headerRef}>
-        <button
-          type="button"
-          className="sidebar-toggle-floating"
-          onClick={() => {
-            hideRailTooltip();
-            setSidebarCollapsed((prev) => !prev);
-          }}
-          onMouseEnter={(event) =>
-            handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onMouseLeave={handleRailTooltipMouseLeave}
-          onFocus={(event) =>
-            handleRailTooltipFocus(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onBlur={(event) =>
-            handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          aria-label={`${sidebarToggleLabel} (${shortcutText})`}
-          aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
-        >
-          {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
-        </button>
-
         <div className="mobile-sidebar-actions">
           <Button
             className="mobile-menu-btn"
@@ -1043,127 +1000,6 @@ export function MainLayout() {
             aria-label={mobileSidebarToggleLabel}
           >
             {sidebarOpen ? headerIcons.close : headerIcons.menu}
-          </Button>
-        </div>
-
-        <div className="header-actions floating-actions">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleRefreshAll}
-            title={t('header.refresh_all')}
-          >
-            {headerIcons.refresh}
-          </Button>
-          <div className={`language-menu ${languageMenuOpen ? 'open' : ''}`} ref={languageMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleLanguageMenu}
-              title={t('language.switch')}
-              aria-label={t('language.switch')}
-              aria-haspopup="menu"
-              aria-expanded={languageMenuOpen}
-            >
-              {headerIcons.language}
-            </Button>
-            {languageMenuOpen && (
-              <div
-                className="notification entering language-menu-popover"
-                role="menu"
-                aria-label={t('language.switch')}
-              >
-                {LANGUAGE_ORDER.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    className={`language-menu-option ${language === lang ? 'active' : ''}`}
-                    onClick={() => handleLanguageSelect(lang)}
-                    role="menuitemradio"
-                    aria-checked={language === lang}
-                  >
-                    <span>{t(LANGUAGE_LABEL_KEYS[lang])}</span>
-                    {language === lang ? <span className="language-menu-check">✓</span> : null}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className={`theme-menu ${themeMenuOpen ? 'open' : ''}`} ref={themeMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleThemeMenu}
-              title={t('theme.switch')}
-              aria-label={t('theme.switch')}
-              aria-haspopup="menu"
-              aria-expanded={themeMenuOpen}
-            >
-              {theme === 'auto'
-                ? headerIcons.autoTheme
-                : theme === 'dark'
-                  ? headerIcons.moon
-                  : theme === 'white'
-                    ? headerIcons.whiteTheme
-                    : headerIcons.sun}
-            </Button>
-            {themeMenuOpen && (
-              <div
-                className="notification entering theme-menu-popover"
-                role="menu"
-                aria-label={t('theme.switch')}
-              >
-                {THEME_CARDS.map((tc) => (
-                  <button
-                    key={tc.key}
-                    type="button"
-                    className={`theme-card ${theme === tc.key ? 'active' : ''}`}
-                    onClick={() => handleThemeSelect(tc.key)}
-                    role="menuitemradio"
-                    aria-checked={theme === tc.key}
-                  >
-                    <div
-                      className="theme-card-preview"
-                      style={{
-                        background: tc.colors.bg,
-                        border: `1px solid ${tc.colors.border}`,
-                      }}
-                    >
-                      <div
-                        className="theme-card-header"
-                        style={{
-                          background: tc.colors.card,
-                          borderBottom: `1px solid ${tc.colors.border}`,
-                        }}
-                      />
-                      <div className="theme-card-body">
-                        <div
-                          className="theme-card-sidebar"
-                          style={{
-                            background: tc.colors.card,
-                            borderRight: `1px solid ${tc.colors.border}`,
-                          }}
-                        />
-                        <div className="theme-card-content" style={{ background: tc.colors.bg }}>
-                          <div
-                            className="theme-card-line"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                          <div
-                            className="theme-card-line short"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <span className="theme-card-label">{t(tc.labelKey)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <Button variant="ghost" size="sm" onClick={logout} title={t('header.logout')}>
-            {headerIcons.logout}
           </Button>
         </div>
       </header>
@@ -1196,13 +1032,158 @@ export function MainLayout() {
             {navGroups.map((group, idx) => (
               <div className="nav-group" key={group.id}>
                 {showSidebarLabels ? (
-                  <div className="nav-group-label">{t(group.labelKey)}</div>
+                  group.labelKey && <div className="nav-group-label">{t(group.labelKey)}</div>
                 ) : (
                   idx > 0 && <div className="nav-group-divider" aria-hidden="true" />
                 )}
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
+          </div>
+
+          <div className="sidebar-footer">
+            <div className="sidebar-footer-actions">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleRefreshAll}
+                title={t('header.refresh_all')}
+              >
+                {headerIcons.refresh}
+              </Button>
+              <div className={`language-menu ${languageMenuOpen ? 'open' : ''}`} ref={languageMenuRef}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleLanguageMenu}
+                  title={t('language.switch')}
+                  aria-label={t('language.switch')}
+                  aria-haspopup="menu"
+                  aria-expanded={languageMenuOpen}
+                >
+                  {headerIcons.language}
+                </Button>
+                {languageMenuOpen && (
+                  <div
+                    className="notification entering language-menu-popover"
+                    role="menu"
+                    aria-label={t('language.switch')}
+                  >
+                    {LANGUAGE_ORDER.map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        className={`language-menu-option ${language === lang ? 'active' : ''}`}
+                        onClick={() => handleLanguageSelect(lang)}
+                        role="menuitemradio"
+                        aria-checked={language === lang}
+                      >
+                        <span>{t(LANGUAGE_LABEL_KEYS[lang])}</span>
+                        {language === lang ? <span className="language-menu-check">✓</span> : null}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className={`theme-menu ${themeMenuOpen ? 'open' : ''}`} ref={themeMenuRef}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleThemeMenu}
+                  title={t('theme.switch')}
+                  aria-label={t('theme.switch')}
+                  aria-haspopup="menu"
+                  aria-expanded={themeMenuOpen}
+                >
+                  {theme === 'auto'
+                    ? headerIcons.autoTheme
+                    : theme === 'dark'
+                      ? headerIcons.moon
+                      : theme === 'white'
+                        ? headerIcons.whiteTheme
+                        : headerIcons.sun}
+                </Button>
+                {themeMenuOpen && (
+                  <div
+                    className="notification entering theme-menu-popover"
+                    role="menu"
+                    aria-label={t('theme.switch')}
+                  >
+                    {THEME_CARDS.map((tc) => (
+                      <button
+                        key={tc.key}
+                        type="button"
+                        className={`theme-card ${theme === tc.key ? 'active' : ''}`}
+                        onClick={() => handleThemeSelect(tc.key)}
+                        role="menuitemradio"
+                        aria-checked={theme === tc.key}
+                      >
+                        <div
+                          className="theme-card-preview"
+                          style={{
+                            background: tc.colors.bg,
+                            border: `1px solid ${tc.colors.border}`,
+                          }}
+                        >
+                          <div
+                            className="theme-card-header"
+                            style={{
+                              background: tc.colors.card,
+                              borderBottom: `1px solid ${tc.colors.border}`,
+                            }}
+                          />
+                          <div className="theme-card-body">
+                            <div
+                              className="theme-card-sidebar"
+                              style={{
+                                background: tc.colors.card,
+                                borderRight: `1px solid ${tc.colors.border}`,
+                              }}
+                            />
+                            <div className="theme-card-content" style={{ background: tc.colors.bg }}>
+                              <div
+                                className="theme-card-line"
+                                style={{ background: tc.colors.textMuted }}
+                              />
+                              <div
+                                className="theme-card-line short"
+                                style={{ background: tc.colors.textMuted }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <span className="theme-card-label">{t(tc.labelKey)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <Button variant="ghost" size="sm" onClick={logout} title={t('header.logout')}>
+                {headerIcons.logout}
+              </Button>
+            </div>
+            <button
+              type="button"
+              className="sidebar-footer-btn sidebar-collapse-btn"
+              onClick={() => {
+                hideRailTooltip();
+                setSidebarCollapsed((prev) => !prev);
+              }}
+              onMouseEnter={(event) =>
+                handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
+              }
+              onMouseLeave={handleRailTooltipMouseLeave}
+              onFocus={(event) =>
+                handleRailTooltipFocus(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
+              }
+              onBlur={(event) =>
+                handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
+              }
+              aria-label={`${sidebarToggleLabel} (${shortcutText})`}
+              aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
+            >
+              {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
+            </button>
           </div>
         </aside>
 

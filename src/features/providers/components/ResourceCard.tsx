@@ -25,8 +25,8 @@ interface ResourceCardProps {
 const CLAUDE_DEFAULT_BASE_URL = 'https://api.anthropic.com';
 
 /**
- * Credential card — identity first, then endpoint, capabilities and health.
- * Disabled cards dim their content but keep the action row crisp for re-enabling.
+ * One credential as a row in its brand's list: identity, endpoint and capabilities, recent
+ * request health, then actions. Disabled rows dim their content but keep actions crisp.
  */
 export function ResourceCard({
   resource,
@@ -88,12 +88,14 @@ export function ResourceCard({
       </span>
     );
   }
-  const metric = (key: string, label: string, value: number) => (
-    <span key={key} className={`${styles.chip} ${value === 0 ? styles.chipZero : ''}`}>
-      <span className={styles.chipLabel}>{label}</span>
-      {value}
-    </span>
-  );
+  // Zero counts are the default, not information worth a chip.
+  const metric = (key: string, label: string, value: number) =>
+    value === 0 ? null : (
+      <span key={key} className={styles.chip}>
+        <span className={styles.chipLabel}>{label}</span>
+        {value}
+      </span>
+    );
   const tag = (key: string, label: string) => (
     <span key={key} className={`${styles.chip} ${styles.chipTag}`}>
       {label}
@@ -123,6 +125,8 @@ export function ResourceCard({
     }
   }
 
+  const shownChips = chips.filter((chip) => chip !== null);
+
   const cardClass = [
     styles.card,
     resource.disabled ? styles.cardDisabled : '',
@@ -137,7 +141,7 @@ export function ResourceCard({
 
   return (
     <article className={cardClass} style={cardStyle} aria-labelledby={titleId}>
-      <div className={styles.body}>
+      <div className={styles.identity}>
         <div className={styles.head}>
           <h3 className={styles.titleWrap}>
             <button
@@ -150,19 +154,22 @@ export function ResourceCard({
             </button>
           </h3>
           {resource.disabled ? (
-            <span className={styles.stateBadge}>{t('providersPage.status.disabled')}</span>
+            <span className={styles.stateText}>{t('providersPage.status.disabled')}</span>
           ) : null}
         </div>
         {subParts.length > 0 ? <div className={styles.sub}>{subParts.join(' · ')}</div> : null}
+      </div>
 
+      <div className={styles.details}>
         <div className={styles.endpoint} title={endpointTitle}>
           {endpoint}
         </div>
+        {shownChips.length > 0 ? <div className={styles.chips}>{shownChips}</div> : null}
+      </div>
 
-        {chips.length > 0 ? <div className={styles.chips}>{chips}</div> : null}
-
+      <div className={styles.health}>
         {usage ? (
-          <div className={styles.health}>
+          <>
             <div className={styles.healthHead}>
               <span className={styles.healthLabel}>{t('providersPage.card.requests')}</span>
               <span className={styles.healthCounts}>
@@ -175,46 +182,41 @@ export function ResourceCard({
               </span>
             </div>
             <ProviderStatusBar statusData={usage.statusData} styles={statusBarStyles} />
-          </div>
+          </>
         ) : null}
       </div>
 
       <footer className={styles.actions}>
-        <div className={styles.utility}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('providersPage.actions.view')}
-            title={t('providersPage.actions.view')}
-            onClick={() => onView(resource)}
-          >
-            <IconEye size={15} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={t('providersPage.actions.edit')}
-            title={t('providersPage.actions.edit')}
-            disabled={disableMutations}
-            onClick={() => onEdit(resource)}
-          >
-            <IconPencil size={15} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.iconButton} ${styles.iconButtonDanger}`}
-            aria-label={t('providersPage.actions.delete')}
-            title={t('providersPage.actions.delete')}
-            disabled={disableMutations}
-            onClick={() => onDelete(resource)}
-          >
-            <IconTrash2 size={15} />
-          </button>
-        </div>
-        <div className={styles.toggle}>
-          <span className={styles.toggleLabel} aria-hidden="true">
-            {t('providersPage.actions.enable')}
-          </span>
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label={t('providersPage.actions.view')}
+          title={t('providersPage.actions.view')}
+          onClick={() => onView(resource)}
+        >
+          <IconEye size={15} />
+        </button>
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label={t('providersPage.actions.edit')}
+          title={t('providersPage.actions.edit')}
+          disabled={disableMutations}
+          onClick={() => onEdit(resource)}
+        >
+          <IconPencil size={15} />
+        </button>
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.iconButtonDanger}`}
+          aria-label={t('providersPage.actions.delete')}
+          title={t('providersPage.actions.delete')}
+          disabled={disableMutations}
+          onClick={() => onDelete(resource)}
+        >
+          <IconTrash2 size={15} />
+        </button>
+        <span className={styles.toggle}>
           <ToggleSwitch
             checked={!resource.disabled}
             disabled={disableMutations}
@@ -225,7 +227,7 @@ export function ResourceCard({
                 : t('providersPage.actions.disable')
             }
           />
-        </div>
+        </span>
       </footer>
     </article>
   );

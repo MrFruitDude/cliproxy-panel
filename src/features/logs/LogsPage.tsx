@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } fr
 import type { Dispatch, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
@@ -397,8 +398,38 @@ export function LogsPage() {
 
   return (
     <div className={styles.container}>
-      <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t('logs.title')}</h1>
+      <PageHeader
+        className={styles.pageHeader}
+        title={t('logs.title')}
+        description={activeTab === 'errors' ? t('logs.error_logs_description') : undefined}
+        actions={
+          activeTab === 'errors' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={loadErrorLogs}
+              loading={loadingErrors}
+              disabled={disableControls}
+            >
+              {t('common.refresh')}
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => loadLogs(false)}
+              disabled={refreshDisabled}
+              title={t('logs.refresh_button')}
+              aria-label={t('logs.refresh_button')}
+            >
+              <span className={styles.buttonContent}>
+                <IconRefreshCw size={16} />
+                {t('common.refresh')}
+              </span>
+            </Button>
+          )
+        }
+      >
         <div className={styles.tabBar} role="group" aria-label={t('logs.title')}>
           <button
             type="button"
@@ -420,7 +451,7 @@ export function LogsPage() {
             {t('logs.error_logs_modal_title')}
           </button>
         </div>
-      </header>
+      </PageHeader>
 
       <div className={styles.content}>
         {activeTab === 'logs' && (
@@ -430,7 +461,7 @@ export function LogsPage() {
               .join(' ')}
           >
             {showFileLoggingRequired && (
-              <div className="status-badge warning">
+              <div className={styles.noticeWarn}>
                 {t(
                   cpaNeedsFileLogging
                     ? 'logs.cpa_file_logging_required'
@@ -439,7 +470,7 @@ export function LogsPage() {
               </div>
             )}
             {error && (
-              <div className="error-box" role="alert">
+              <div className={styles.noticeError} role="alert">
                 {error}
               </div>
             )}
@@ -688,18 +719,7 @@ export function LogsPage() {
 
               <div className={styles.toolbar}>
                 <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => loadLogs(false)}
-                  disabled={refreshDisabled}
-                  className={styles.actionButton}
-                  title={t('logs.refresh_button')}
-                  aria-label={t('logs.refresh_button')}
-                >
-                  <IconRefreshCw size={16} />
-                </Button>
-                <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   className={styles.actionButton}
                   aria-pressed={autoRefresh}
@@ -711,7 +731,7 @@ export function LogsPage() {
                   <IconTimer size={16} />
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   onClick={downloadLogs}
                   disabled={logBuffer.buffer.length === 0}
@@ -733,7 +753,7 @@ export function LogsPage() {
                   <IconTrash2 size={16} />
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   onClick={() => setFullscreenLogs((prev) => !prev)}
                   className={styles.actionButton}
@@ -945,39 +965,19 @@ export function LogsPage() {
         )}
 
         {activeTab === 'errors' && (
-          <Card
-            className={styles.errorCard}
-            title={
-              <>
-                {t('logs.error_logs_modal_title')}
-                <InfoTip
-                  content={t('logs.error_logs_description')}
-                  label={t('logs.error_logs_modal_title')}
-                />
-              </>
-            }
-            extra={
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={loadErrorLogs}
-                loading={loadingErrors}
-                disabled={disableControls}
-              >
-                {t('common.refresh')}
-              </Button>
-            }
-          >
+          <Card className={styles.errorCard}>
             <div className={styles.errorBody}>
               {requestLogEnabled && (
                 <div>
-                  <div className="status-badge warning">
+                  <div className={styles.noticeWarn}>
                     {t('logs.error_logs_request_log_enabled')}
                   </div>
                 </div>
               )}
 
-              {errorLogsError && <div className="error-box">{errorLogsError}</div>}
+              {errorLogsError && <div className={styles.noticeError} role="alert">
+                  {errorLogsError}
+                </div>}
 
               <div className={styles.errorPanel}>
                 {loadingErrors ? (
@@ -985,19 +985,19 @@ export function LogsPage() {
                 ) : errorLogs.length === 0 ? (
                   <div className="hint">{t('logs.error_logs_empty')}</div>
                 ) : (
-                  <div className="item-list">
+                  <div className={styles.errorList}>
                     {errorLogs.map((item) => (
-                      <div key={item.name} className="item-row">
-                        <div className="item-meta">
-                          <div className="item-title">{item.name}</div>
-                          <div className="item-subtitle">
+                      <div key={item.name} className={styles.errorRow}>
+                        <div className={styles.errorMeta}>
+                          <div className={styles.errorName}>{item.name}</div>
+                          <div className={styles.errorSub}>
                             {item.size ? `${(item.size / 1024).toFixed(1)} KB` : ''}{' '}
                             {item.modified ? formatUnixTimestamp(item.modified) : ''}
                           </div>
                         </div>
-                        <div className="item-actions">
+                        <div className={styles.errorActions}>
                           <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
                             onClick={() => {
                               void openErrorLog(item);
@@ -1010,7 +1010,7 @@ export function LogsPage() {
                             </span>
                           </Button>
                           <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
                             onClick={() => downloadErrorLog(item.name)}
                             disabled={disableControls}
@@ -1074,7 +1074,9 @@ export function LogsPage() {
             </div>
           )}
           {errorLogViewer.status === 'error' && (
-            <div className="error-box">{errorLogViewer.message}</div>
+            <div className={styles.noticeError} role="alert">
+              {errorLogViewer.message}
+            </div>
           )}
           {errorLogViewer.status === 'loading' && <div className="hint">{t('common.loading')}</div>}
           {errorLogViewer.status === 'ready' &&

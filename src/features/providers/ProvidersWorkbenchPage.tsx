@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { IconPlus } from '@/components/ui/icons';
 import { useAuthStore, useNotificationStore } from '@/stores';
 import { useProviderRecentRequests } from '@/components/providers/hooks/useProviderRecentRequests';
-import { ProvidersHeader, type ProvidersHeaderSummary } from './components/ProvidersHeader';
 import { BrandTabs } from './components/BrandTabs';
 import { BrandPanel, type BrandPanelControls } from './components/BrandPanel';
 import { ProviderPicker } from './components/ProviderPicker';
@@ -17,7 +19,6 @@ import {
 } from './sheets/ProviderSheet';
 import {
   collectGroupModels,
-  connectionCounts,
   getConnectionFormTarget,
   getResourceDisplayName,
   partitionProviderGroups,
@@ -47,22 +48,10 @@ interface ProvidersWorkbenchPageProps {
   fixedBrand?: ProviderBrand;
 }
 
-const formatDateTime = (iso: string, locale?: string) => {
-  try {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return iso;
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      date
-    );
-  } catch {
-    return iso;
-  }
-};
-
 const errorMessageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPageProps = {}) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const connectionStatus = useAuthStore((s) => s.connectionStatus);
   const { showNotification, showConfirmation } = useNotificationStore();
   const domId = useId();
@@ -192,20 +181,6 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
       onClearFilters: () => updateActiveFilterState({ filter: '', selectedModels: [] }),
     }),
     [activeFilterState, availableModels, selectedModels, updateActiveFilterState]
-  );
-
-  const summary = useMemo<ProvidersHeaderSummary>(
-    () => ({
-      totalResources: groups.reduce((sum, group) => sum + connectionCounts(group).total, 0),
-      totalActive: groups.reduce((sum, group) => sum + connectionCounts(group).active, 0),
-      providerFamilies: groups.filter(
-        (group) => group.resources.length > 0 || group.nativeSections?.length
-      ).length,
-      updatedAtLabel: workbench.snapshot
-        ? formatDateTime(workbench.snapshot.fetchedAt, i18n.language)
-        : t('providersPage.modelCatalog.notLoaded'),
-    }),
-    [groups, i18n.language, t, workbench.snapshot]
   );
 
   const isQuickStart = fixedBrand === 'apikeyFun';
@@ -383,28 +358,32 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
     return (
       <div className={styles.page} aria-busy="true">
         <div className={styles.skeletonHeader}>
-          <Skeleton width={220} height={34} />
-          <Skeleton width={320} height={16} />
+          <Skeleton width={160} height={32} />
+          <Skeleton width={360} height={18} />
         </div>
         <Skeleton height={40} />
-        <div className={styles.skeletonGrid}>
+        <div className={styles.skeletonList}>
           {[0, 1, 2].map((key) => (
-            <Skeleton key={key} height={236} />
+            <Skeleton key={key} height={72} />
           ))}
         </div>
       </div>
     );
   }
 
+  // Refresh lives in the shell header (useHeaderRefresh), so the page keeps one action.
   const header = (
-    <ProvidersHeader
+    <PageHeader
       title={headerTitle}
-      summary={isQuickStart ? undefined : summary}
-      isFetching={workbench.isFetching}
-      onRefresh={() => void handleRefresh()}
-      newLabel={fixedBrand ? undefined : t('providersPage.actions.addProvider')}
-      newDisabled={disableMutations}
-      onNew={openPicker}
+      description={isQuickStart ? undefined : t('providersPage.header.description')}
+      actions={
+        fixedBrand ? undefined : (
+          <Button onClick={openPicker} disabled={disableMutations} className={styles.headerAction}>
+            <IconPlus size={15} aria-hidden="true" />
+            {t('providersPage.actions.addProvider')}
+          </Button>
+        )
+      }
     />
   );
 

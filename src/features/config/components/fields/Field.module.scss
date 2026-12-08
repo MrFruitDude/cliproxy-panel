@@ -17,9 +17,8 @@
   :global(.form-group > .form-label-row),
   :global(.form-group > .form-label-row > label) {
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: 13px;
+    font-weight: 500;
   }
 
   /* 设置行与区块编辑器里的输入框同一副几何：36px 高、8px 圆角、纸色底。 */
@@ -30,7 +29,7 @@
     background: var(--bg-secondary);
     border-color: var(--border-color);
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 13px;
     transition:
       border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
       background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
@@ -57,13 +56,39 @@
   }
 
   :global(.hint) {
-    color: var(--text-secondary);
-    font-size: 12px;
-    line-height: 1.55;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   :global(.error-box) {
     border-radius: 8px;
+  }
+}
+
+/* ---------- 卡片内的折叠组：去掉自带边框/圆角/底色，读作 hairline 顶线的展开行 ---------- */
+
+.fieldsRoot details {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+
+  > summary {
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+
+    &:hover {
+      background: none;
+    }
+  }
+
+  > div {
+    padding: 4px 0 16px;
+    border-top: 0;
   }
 }
 
@@ -75,57 +100,45 @@
   container: setting-list / inline-size;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   min-width: 0;
 }
 
 .groupHeader {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 0 2px;
+  gap: 2px;
 }
 
 /* 组标题 + InfoTip：普通行内流，标题折行时图标跟在最后一个字后面。
    字号/行高与标题一致，保证 InfoTip 不撑高这一行。 */
 .groupTitleLine {
   min-width: 0;
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .groupTitle {
   display: inline;
   margin: 0;
   color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .groupDescription {
   margin: 0;
   max-width: 80ch;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
-  /* 裁掉分隔线越界的部分 + 圆角；下拉菜单走 portal，不受影响。 */
-  overflow: hidden;
-}
-
-@container setting-list (min-width: 880px) {
-  .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* ---------- 设置行 ---------- */
@@ -140,13 +153,11 @@
   align-items: center;
   gap: 8px 24px;
   min-width: 0;
-  min-height: 60px;
-  padding: 12px 18px;
+  min-height: 0;
+  padding: 14px 0;
   box-sizing: border-box;
-  /* 发丝分隔线：向右、向下各投 1px，越出列表的部分被 overflow 裁掉，只剩行间与列间的线。 */
-  box-shadow:
-    1px 0 0 var(--border-color),
-    0 1px 0 var(--border-color);
+  /* 行间发丝线：无外框，行与行之间一条 hairline */
+  border-top: 1px solid var(--border-color);
   scroll-margin-top: calc(var(--header-height, 64px) + 16px);
 }
 
@@ -172,14 +183,14 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 10px;
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
 /* 自带标题区的区块单元格（API 密钥等）。 */
 .rowCell {
   display: block;
-  padding: 16px 18px;
+  padding: 16px 0;
 }
 
 .rowCopy {
@@ -193,15 +204,15 @@
    字号/行高与标题一致，InfoTip 的负外边距让它不撑高行盒。 */
 .rowLabelLine {
   min-width: 0;
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
 
 .rowLabel {
   color: var(--text-primary);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -215,9 +226,9 @@
 .rowDescription,
 .rowAside {
   max-width: 72ch;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -251,7 +262,7 @@
   border-radius: 8px;
   background: var(--bg-secondary);
   box-shadow: none;
-  font-size: 13.5px;
+  font-size: 13px;
   transition: border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
   &:focus-visible,
@@ -296,10 +307,6 @@
 
 /* 窄组（手机、深层折叠）：输入行改为上下堆叠，开关始终留在右侧。 */
 @container setting-list (max-width: 520px) {
-  .row {
-    padding: 12px 14px;
-  }
-
   /* 堆叠后标题在上、控件在下，行高由内容决定，不再需要单行行高的下限。 */
   .row:not(.rowToggle) {
     grid-template-columns: minmax(0, 1fr);
@@ -308,7 +315,7 @@
   }
 
   .rowCell {
-    padding: 14px;
+    padding: 14px 0;
   }
 }
 
@@ -319,25 +326,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 5px;
-  border: 1px solid var(--amber-30);
-  border-radius: 5px;
-  background: var(--amber-10);
-  color: var(--amber-text);
-  font-weight: 600;
-  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   vertical-align: baseline;
-  transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-
-  &:hover {
-    text-decoration: none;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .fieldSponsorLink:hover {
-    background: var(--amber-30);
-  }
 }
 
 .fieldSponsorLogo {
@@ -406,21 +399,20 @@
 
 .fieldLabelLine {
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
 .fieldLabel {
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .fieldHint {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* ---------- 无障碍 ---------- */
