@@ -145,6 +145,8 @@
     "overview": "Hesaplara bir bakışta"
   },
   "dashboard": {
+    "quota_windows_title": "Kota pencereleri",
+    "quota_windows_load": "Kotayı yükle",
     "hero_verdict_good": "Tüm Sistemler Dengede",
     "hero_verdict_warning": "Küçük Dalgalanma",
     "hero_verdict_critical": "İlgi Gerekiyor",
@@ -1125,6 +1127,7 @@
     "copy_failed": "Kopyalama Başarısız"
   },
   "config_management": {
+    "related_label": "Diğer ayarlar",
     "title": "Yapılandırma Paneli",
     "meta_fields": "{{count}} Ayar",
     "meta_dirty": "{{count}} Kaydedilmemiş",
@@ -2630,6 +2633,13 @@
     "move_down": "{{row}}. regex satırını aşağı taşı"
   },
   "overview": {
+    "manage_files": "Hesap dosyaları",
+    "manage_file": "Dosyayı yönet",
+    "enabled": "Etkin",
+    "limits": "Limitler ve sıfırlamalar",
+    "requests_total": "Başarılı / başarısız",
+    "lede_ready": "{{enabled}} hesaptan {{usable}} tanesi istek alabilir.",
+    "lede_back": "{{providers}} {{time}} sonra geri gelir.",
     "title_ready": "Ajanlarınız çalışabilir.",
     "title_partial": "{{providers}} için kota kalmadı.",
     "title_blocked": "Tüm hesapların kotası doldu.",

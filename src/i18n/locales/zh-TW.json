@@ -145,6 +145,8 @@
     "overview": "帳號一覽"
   },
   "dashboard": {
+    "quota_windows_title": "額度視窗",
+    "quota_windows_load": "載入額度",
     "hero_verdict_good": "運行平穩",
     "hero_verdict_warning": "有少量失敗",
     "hero_verdict_critical": "失敗較多",
@@ -1118,6 +1120,7 @@
     "copy_failed": "複製失敗"
   },
   "config_management": {
+    "related_label": "更多設定",
     "title": "設定面板",
     "meta_fields": "{{count}} 項設定",
     "meta_dirty": "{{count}} 項待儲存",
@@ -2621,6 +2624,13 @@
     "move_down": "下移第 {{row}} 列正規規則"
   },
   "overview": {
+    "manage_files": "帳戶檔案",
+    "manage_file": "管理檔案",
+    "enabled": "已啟用",
+    "limits": "額度與重置",
+    "requests_total": "成功 / 失敗",
+    "lede_ready": "{{enabled}} 個帳戶中有 {{usable}} 個可以接收請求。",
+    "lede_back": "{{providers}} 將在 {{time}} 後恢復。",
     "title_ready": "你的智慧體可以執行。",
     "title_partial": "{{providers}} 已無餘量。",
     "title_blocked": "所有帳號的額度都已用完。",

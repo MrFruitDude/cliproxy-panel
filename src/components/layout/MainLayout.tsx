@@ -619,6 +619,9 @@ export function MainLayout() {
 
   // One flat list for daily work, a small "Manage" group for settings. OAuth sign-in lives on
   // the Accounts page ("Add account"), so it no longer needs its own entry.
+  // Six destinations. The Accounts home holds every account (limits, resets, file actions in
+  // its detail sheet). Account files, Quota, Plugins and About stay reachable from there,
+  // Traffic and Settings; their routes are unchanged.
   const navGroups: SidebarNavGroup[] = [
     {
       id: 'operate',
@@ -627,18 +630,6 @@ export function MainLayout() {
           path: '/',
           labelKey: 'nav.overview',
           metaKey: 'nav_meta.overview',
-          icon: sidebarIcons.overview,
-        },
-        {
-          path: '/dashboard',
-          labelKey: 'nav.dashboard',
-          metaKey: 'nav_meta.dashboard',
-          icon: sidebarIcons.dashboard,
-        },
-        {
-          path: '/auth-files',
-          labelKey: 'nav.auth_files',
-          metaKey: 'nav_meta.auth_files',
           badge: authFilesCount ?? undefined,
           badgeLabel:
             typeof authFilesCount === 'number'
@@ -647,10 +638,10 @@ export function MainLayout() {
           icon: sidebarIcons.authFiles,
         },
         {
-          path: '/quota',
-          labelKey: 'nav.quota_management',
-          metaKey: 'nav_meta.quota_management',
-          icon: sidebarIcons.quota,
+          path: '/dashboard',
+          labelKey: 'nav.dashboard',
+          metaKey: 'nav_meta.dashboard',
+          icon: sidebarIcons.dashboard,
         },
         {
           path: '/ai-providers',
@@ -675,29 +666,12 @@ export function MainLayout() {
     },
     {
       id: 'control',
-      labelKey: 'nav_groups.control',
       items: [
         {
           path: '/config',
           labelKey: 'nav.config_management',
           metaKey: 'nav_meta.config_management',
           icon: sidebarIcons.config,
-        },
-        ...(supportsPlugin
-          ? [
-              {
-                path: '/plugins',
-                labelKey: 'nav.plugins',
-                metaKey: 'nav_meta.plugins',
-                icon: sidebarIcons.plugins,
-              },
-            ]
-          : []),
-        {
-          path: '/system',
-          labelKey: 'nav.system_info',
-          metaKey: 'nav_meta.system_info',
-          icon: sidebarIcons.system,
         },
       ],
     },
@@ -1031,11 +1005,9 @@ export function MainLayout() {
           <div className="nav-section">
             {navGroups.map((group, idx) => (
               <div className="nav-group" key={group.id}>
-                {showSidebarLabels ? (
-                  group.labelKey && <div className="nav-group-label">{t(group.labelKey)}</div>
-                ) : (
-                  idx > 0 && <div className="nav-group-divider" aria-hidden="true" />
-                )}
+                {showSidebarLabels
+                  ? group.labelKey && <div className="nav-group-label">{t(group.labelKey)}</div>
+                  : idx > 0 && <div className="nav-group-divider" aria-hidden="true" />}
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
@@ -1051,7 +1023,10 @@ export function MainLayout() {
               >
                 {headerIcons.refresh}
               </Button>
-              <div className={`language-menu ${languageMenuOpen ? 'open' : ''}`} ref={languageMenuRef}>
+              <div
+                className={`language-menu ${languageMenuOpen ? 'open' : ''}`}
+                ref={languageMenuRef}
+              >
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1140,7 +1115,10 @@ export function MainLayout() {
                                 borderRight: `1px solid ${tc.colors.border}`,
                               }}
                             />
-                            <div className="theme-card-content" style={{ background: tc.colors.bg }}>
+                            <div
+                              className="theme-card-content"
+                              style={{ background: tc.colors.bg }}
+                            >
                               <div
                                 className="theme-card-line"
                                 style={{ background: tc.colors.textMuted }}
@@ -1170,7 +1148,12 @@ export function MainLayout() {
                 setSidebarCollapsed((prev) => !prev);
               }}
               onMouseEnter={(event) =>
-                handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
+                handleRailTooltipMouseEnter(
+                  event,
+                  'sidebar-toggle',
+                  sidebarToggleLabel,
+                  shortcutText
+                )
               }
               onMouseLeave={handleRailTooltipMouseLeave}
               onFocus={(event) =>
@@ -1180,7 +1163,9 @@ export function MainLayout() {
                 handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
               }
               aria-label={`${sidebarToggleLabel} (${shortcutText})`}
-              aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
+              aria-describedby={
+                railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined
+              }
             >
               {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
             </button>

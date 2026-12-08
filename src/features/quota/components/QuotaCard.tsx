@@ -48,6 +48,8 @@ export type QuotaCardProps = {
   onToggleGlance?: () => void;
   /** Codex only: credentials in the panel sharing this account user's credit setting. */
   creditOverageSharedCount?: number;
+  /** Inside a container that already names the account: no card edge, no name row. */
+  bare?: boolean;
   onRefresh: () => void;
   onReset: () => void;
 };
@@ -63,6 +65,7 @@ export function QuotaCard(props: QuotaCardProps) {
     glance,
     onToggleGlance,
     creditOverageSharedCount = 1,
+    bare = false,
     onRefresh,
     onReset,
   } = props;
@@ -139,11 +142,11 @@ export function QuotaCard(props: QuotaCardProps) {
     <article
       className={`${styles.card} ${mountEntranceDelayMs === null ? '' : styles.cardEnter} ${
         glance ? styles.cardGlance : ''
-      }`}
+      } ${bare ? styles.cardBare : ''}`}
       style={entranceStyle}
       data-quota-glance={glance ? '' : undefined}
     >
-      <header className={styles.head}>
+      <header className={styles.head} hidden={bare}>
         <span
           className={styles.iconWrap}
           title={typeLabel}

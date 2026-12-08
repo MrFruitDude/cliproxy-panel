@@ -145,6 +145,8 @@
     "overview": "계정 한눈에 보기"
   },
   "dashboard": {
+    "quota_windows_title": "한도 기간",
+    "quota_windows_load": "한도 불러오기",
     "hero_verdict_good": "모든 시스템 정상",
     "hero_verdict_warning": "다소 불안정",
     "hero_verdict_critical": "주의 필요",
@@ -1125,6 +1127,7 @@
     "copy_failed": "복사에 실패했습니다"
   },
   "config_management": {
+    "related_label": "기타 설정",
     "title": "설정 패널",
     "meta_fields": "설정 {{count}}개",
     "meta_dirty": "저장되지 않음 {{count}}개",
@@ -2630,6 +2633,13 @@
     "move_down": "{{row}}행 정규식 규칙 아래로 이동"
   },
   "overview": {
+    "manage_files": "계정 파일",
+    "manage_file": "파일 관리",
+    "enabled": "사용",
+    "limits": "한도와 초기화",
+    "requests_total": "성공 / 실패",
+    "lede_ready": "{{enabled}}개 계정 중 {{usable}}개가 요청을 받을 수 있습니다.",
+    "lede_back": "{{providers}}는 {{time}} 후 돌아옵니다.",
     "title_ready": "에이전트를 실행할 수 있습니다.",
     "title_partial": "{{providers}}의 한도가 남아 있지 않습니다.",
     "title_blocked": "모든 계정의 한도가 소진되었습니다.",

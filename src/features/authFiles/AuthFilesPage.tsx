@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useInterval } from '@/hooks/useInterval';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealOnScroll } from '@/hooks/motion';
@@ -89,6 +89,8 @@ export function AuthFilesPage() {
   const pageTransitionLayer = usePageTransitionLayer();
   const isCurrentLayer = pageTransitionLayer ? pageTransitionLayer.status === 'current' : true;
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const linkedSearch = searchParams.get('search');
 
   const [recoveryTarget, setRecoveryTarget] = useState<{ key: string; revision: number } | null>(
     null
@@ -261,9 +263,20 @@ export function AuthFilesPage() {
       }
     }
 
+    // "Manage file" on the Accounts home links here with ?search=<file name>; it wins over
+    // the remembered search and resets filters that could hide that file.
+    if (linkedSearch) {
+      setSearch(linkedSearch);
+      setFilter('all');
+      setStatusFilterMode('all');
+      setPage(1);
+    }
+
     // Before card layouts existed, the compact switch was the only choice.
     setLayout(readCardLayout(AUTH_FILES_CARD_LAYOUT_KEY, compactFallback ? 'compact' : 'even'));
     setUiStateHydrated(true);
+    // Hydrate once per mount; a later query change re-mounts through the router.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

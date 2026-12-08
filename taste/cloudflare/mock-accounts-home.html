@@ -1,0 +1,164 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .stage { zoom: .555; display: flex; flex-direction: column; gap: 48px; }
+  .cap { font: 600 22px/30px Inter, system-ui, sans-serif; color: var(--foreground); margin: 0 0 12px; }
+  .cap span { font-weight: 400; color: var(--muted-foreground); }
+  .win { width: 1280px; height: 800px; position: relative; display: flex; overflow: hidden;
+    border-radius: 14px; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); background: #fbfbfb;
+    font: 14px/21px Inter, system-ui, sans-serif; color: #171717; letter-spacing: -0.1px; }
+  .side { width: 216px; border-right: 1px solid #e9e9e9; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; padding: 2px 8px 18px; }
+  .logo { width: 26px; height: 26px; border-radius: 7px; background: #ff5e1f; }
+  .nav { padding: 7px 12px; border-radius: 8px; font-weight: 500; font-size: 13px; color: #171717; display: flex; justify-content: space-between; }
+  .nav.on { background: #f0f0f0; }
+  .nav i { font-style: normal; color: #737373; font-weight: 400; }
+  .side .grow { flex: 1; }
+  .main { flex: 1; overflow: hidden; }
+  .col { max-width: 720px; margin: 0 auto; padding: 48px 0; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.4px; margin: 0; }
+  .lede { color: #525252; margin: 6px 0 0; font-size: 15px; }
+  .lede b { color: #171717; font-weight: 500; }
+  .top { display: flex; align-items: flex-end; justify-content: space-between; }
+  .btn { height: 34px; padding: 0 14px; border-radius: 8px; font: 500 13px/34px Inter, sans-serif; background: #fff;
+    box-shadow: 0 0 0 1px rgb(10 10 10 / .1), 0 1px 2px rgb(0 0 0 / .05); display: inline-block; }
+  .btn.p { background: #c94a0a; color: #fff; box-shadow: 0 0 0 1px #a83c06; }
+  .group { margin-top: 36px; }
+  .gh { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: #737373; margin: 0 4px 8px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgb(10 10 10 / .07), 0 1px 2px rgb(0 0 0 / .04); }
+  .row { display: grid; grid-template-columns: 28px 1fr 150px 16px; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid #efefef; }
+  .row:first-child { border-top: 0; }
+  .row.sel { background: #f7f7f7; }
+  .ic { width: 28px; height: 28px; border-radius: 7px; background: #f3f3f3; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #525252; }
+  .who { min-width: 0; }
+  .who b { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who span { font-size: 13px; color: #737373; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .g { background: #00a36c; } .y { background: #d18700; } .r { background: #dc2626; }
+  .warn { color: #894b00; }
+  .meter { font-size: 12px; color: #737373; text-align: right; }
+  .bar { height: 4px; border-radius: 2px; background: #ececec; margin-top: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #171717; border-radius: 2px; }
+  .bar i.full { background: #dc2626; }
+  .chev { color: #a3a3a3; font-size: 16px; }
+  /* detail sheet */
+  .sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 440px; background: #fff; border-left: 1px solid #e9e9e9;
+    box-shadow: -16px 0 40px rgb(0 0 0 / .06); padding: 28px 28px; display: flex; flex-direction: column; gap: 26px; }
+  .sheet h2 { font-size: 18px; line-height: 26px; font-weight: 600; margin: 0; }
+  .sheet .sub { color: #737373; font-size: 13px; margin-top: 2px; }
+  .status { padding: 14px 16px; border-radius: 10px; background: #f7f7f7; font-size: 14px; }
+  .status b { font-weight: 500; }
+  .lbl { font-size: 13px; font-weight: 500; color: #737373; margin-bottom: 10px; }
+  .lim { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; margin-bottom: 14px; font-size: 14px; }
+  .lim .r2 { color: #737373; font-size: 13px; }
+  .lim .bar { grid-column: 1 / -1; margin: 0; height: 6px; }
+  .reset { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #efefef; }
+  .reset:first-of-type { border-top: 0; }
+  .reset span { color: #737373; font-size: 13px; display: block; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #efefef; padding-top: 16px; font-size: 13px; color: #525252; }
+  .tog { width: 34px; height: 20px; border-radius: 10px; background: #171717; position: relative; display: inline-block; vertical-align: middle; margin-left: 8px; }
+  .tog::after { content: ''; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .04); }
+</style></head>
+<body>
+<div class="stage">
+
+<div>
+<p class="cap">1 · One home: every account in one quiet list <span>(replaces Overview, Accounts and Quota)</span></p>
+<div class="win">
+  <div class="side">
+    <div class="brand"><span class="logo"></span>CLIProxy</div>
+    <div class="nav on">Accounts <i>9</i></div>
+    <div class="nav">Traffic</div>
+    <div class="nav">Providers</div>
+    <div class="nav">Routing</div>
+    <div class="nav">Logs</div>
+    <div class="grow"></div>
+    <div class="nav">Settings</div>
+  </div>
+  <div class="main"><div class="col">
+    <div class="top">
+      <div>
+        <h1>Accounts</h1>
+        <p class="lede"><b>5 of 9 can take requests.</b> Claude is back in 1h 6m.</p>
+      </div>
+      <span class="btn p">Add account</span>
+    </div>
+
+    <div class="group">
+      <div class="gh"><span>Claude</span><span>1 of 4 ready</span></div>
+      <div class="card">
+        <div class="row"><div class="ic">C</div><div class="who"><b>account1@example.com</b><span class="warn"><span class="dot y"></span>Weekly limit used · back in 12h</span></div><div class="meter">Weekly 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+        <div class="row"><div class="ic">C</div><div class="who"><b>account2@example.com</b><span class="warn"><span class="dot y"></span>Session used · back in 1h 6m</span></div><div class="meter">Session 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+        <div class="row"><div class="ic">C</div><div class="who"><b>account3@example.com</b><span class="warn"><span class="dot y"></span>Weekly limit used · back in 1d</span></div><div class="meter">Weekly 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+        <div class="row"><div class="ic">C</div><div class="who"><b>account4@example.com</b><span><span class="dot g"></span>Ready</span></div><div class="meter">Session 40%<div class="bar"><i style="width:40%"></i></div></div><div class="chev">›</div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="gh"><span>Codex</span><span>1 of 1 ready</span></div>
+      <div class="card">
+        <div class="row"><div class="ic">O</div><div class="who"><b>account3@example.com</b><span><span class="dot g"></span>Ready</span></div><div class="meter">Weekly 43%<div class="bar"><i style="width:43%"></i></div></div><div class="chev">›</div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="gh"><span>Antigravity</span><span>2 of 3 ready</span></div>
+      <div class="card">
+        <div class="row"><div class="ic">A</div><div class="who"><b>account3@example.com</b><span class="warn"><span class="dot y"></span>Weekly limit used · back in 4d</span></div><div class="meter">Weekly 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+        <div class="row"><div class="ic">A</div><div class="who"><b>account4@example.com</b><span><span class="dot g"></span>Ready</span></div><div class="meter">Weekly 0%<div class="bar"><i style="width:0"></i></div></div><div class="chev">›</div></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+</div>
+
+<div>
+<p class="cap">2 · Click a row: everything about that account in one sheet <span>(limits, resets, actions)</span></p>
+<div class="win">
+  <div class="side">
+    <div class="brand"><span class="logo"></span>CLIProxy</div>
+    <div class="nav on">Accounts <i>9</i></div>
+    <div class="nav">Traffic</div>
+    <div class="nav">Providers</div>
+    <div class="nav">Routing</div>
+    <div class="nav">Logs</div>
+    <div class="grow"></div>
+    <div class="nav">Settings</div>
+  </div>
+  <div class="main"><div class="col" style="margin-left:56px">
+    <div class="top"><div><h1>Accounts</h1><p class="lede"><b>5 of 9 can take requests.</b> Claude is back in 1h 6m.</p></div></div>
+    <div class="group">
+      <div class="gh"><span>Claude</span><span>1 of 4 ready</span></div>
+      <div class="card">
+        <div class="row sel"><div class="ic">C</div><div class="who"><b>account1@example.com</b><span class="warn"><span class="dot y"></span>Weekly limit used · back in 12h</span></div><div class="meter">Weekly 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+        <div class="row"><div class="ic">C</div><div class="who"><b>account2@example.com</b><span class="warn"><span class="dot y"></span>Session used · back in 1h 6m</span></div><div class="meter">Session 100%<div class="bar"><i class="full" style="width:100%"></i></div></div><div class="chev">›</div></div>
+      </div>
+    </div>
+  </div></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div><h2>account1@example.com</h2><div class="sub">Claude · Team plan</div></div>
+    <div class="status"><b>Weekly limit used.</b> CLIProxy skips this account until Tue 23:00. A reset below brings it back now.</div>
+    <div>
+      <div class="lbl">Limits</div>
+      <div class="lim"><span>Session</span><span class="r2">0% · resets in 4h</span><div class="bar"><i style="width:0"></i></div></div>
+      <div class="lim"><span>Weekly</span><span class="r2">100% · resets in 12h</span><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="lim"><span>Fable weekly</span><span class="r2">20% · resets in 12h</span><div class="bar"><i style="width:20%"></i></div></div>
+    </div>
+    <div>
+      <div class="lbl">Banked resets</div>
+      <div class="reset"><div>Fable reset<span>Gives back Fable's share of the week · expires Mar 9</span></div><span class="btn">Use</span></div>
+      <div class="reset"><div style="color:#a3a3a3">Full reset<span>Used</span></div></div>
+    </div>
+    <div>
+      <div class="lbl">Last 3 hours</div>
+      <div style="font-size:14px">1,953 requests · 1 failed</div>
+    </div>
+    <div class="foot"><span>Refresh · Download · Delete</span><span>Enabled<span class="tog"></span></span></div>
+  </div>
+</div>
+</div>
+
+</div>
+</body></html>

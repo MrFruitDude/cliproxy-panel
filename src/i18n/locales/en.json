@@ -121,7 +121,7 @@
     "config_management": "Settings",
     "logs": "Logs",
     "system_info": "About",
-    "overview": "Overview"
+    "overview": "Accounts"
   },
   "nav_groups": {
     "operate": "Operate",
@@ -145,6 +145,8 @@
     "overview": "Accounts at a glance"
   },
   "dashboard": {
+    "quota_windows_title": "Quota windows",
+    "quota_windows_load": "Load quota",
     "hero_verdict_good": "All systems steady",
     "hero_verdict_warning": "Minor turbulence",
     "hero_verdict_critical": "Needs attention",
@@ -225,7 +227,7 @@
     "sync_catalog_success": "Model catalog synced. Updated providers: {{providers}}",
     "sync_catalog_unchanged": "Model catalog synced. No changes.",
     "sync_catalog_failed": "Failed to sync model catalog",
-    "title": "Accounts",
+    "title": "Account files",
     "meta_total": "{{count}} accounts",
     "meta_total_one": "{{count}} account",
     "meta_active": "{{count}} active",
@@ -1127,6 +1129,7 @@
     "copy_failed": "Copy failed"
   },
   "config_management": {
+    "related_label": "More settings",
     "title": "Settings",
     "meta_fields": "{{count}} settings",
     "meta_dirty": "{{count}} unsaved",
@@ -2632,6 +2635,13 @@
     "move_down": "Move regex row {{row}} down"
   },
   "overview": {
+    "manage_files": "Account files",
+    "manage_file": "Manage file",
+    "enabled": "Enabled",
+    "limits": "Limits and resets",
+    "requests_total": "Succeeded / failed",
+    "lede_ready": "{{usable}} of {{enabled}} accounts can take requests.",
+    "lede_back": "{{providers}} is back in {{time}}.",
     "title_ready": "Your agents can run.",
     "title_partial": "{{providers}} has no room left.",
     "title_blocked": "Every account is out of room.",
