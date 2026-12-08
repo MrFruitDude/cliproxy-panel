@@ -155,6 +155,13 @@ export function useClaudeResetGrants(
       if (open && canRedeemGrant(grantId) && !lock.current) setDialog({ key, selected: grantId });
     },
     blocked,
+    /** A user-asked re-read after a failed one. Reads never spend, so this is safe to offer. */
+    retryRead: () => {
+      if (!lock.current) {
+        setMessage('');
+        setReload((value) => value + 1);
+      }
+    },
     buttonLabel: pending ? 'retry' : 'use',
     pendingGrantId: pending?.grantId,
     canRedeemGrant,

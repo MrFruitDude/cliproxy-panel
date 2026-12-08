@@ -4,6 +4,7 @@ import {
   buildHeadline,
   buildOverview,
   groupByProvider,
+  hasStaleClaudeCooldown,
   nextResetAt,
   planLabel,
   providerLabel,
@@ -204,8 +205,9 @@ describe('grouping and headline', () => {
       kind: 'checking',
     });
     expect(buildHeadline([])).toEqual({ kind: 'empty' });
-    expect(buildOverview([codexFile('a', { disabled: true })], () => undefined, NOW).headline)
-      .toEqual({ kind: 'empty' });
+    expect(
+      buildOverview([codexFile('a', { disabled: true })], () => undefined, NOW).headline
+    ).toEqual({ kind: 'empty' });
   });
 });
 
@@ -218,5 +220,81 @@ describe('labels', () => {
     expect(planLabel('plan_team')).toBe('Team');
     expect(planLabel('')).toBeNull();
     expect(planLabel(undefined)).toBeNull();
+  });
+});
+
+describe('hasStaleClaudeCooldown', () => {
+  const cooling = {
+    receivedAtMs: NOW,
+    records: [{ scope: 'credential', reason: 'quota', retryAt: '', remainingSeconds: 6 * 3600 }],
+  };
+  const claudeFile = (extra: Partial<AuthFileItem> = {}): AuthFileItem => ({
+    name: 'claude-a.json',
+    type: 'claude',
+    email: 'a@example.com',
+    authIndex: 'a',
+    cooldownSnapshot: cooling,
+    ...extra,
+  });
+  const claudeQuota = (sessionUsed: number, weeklyUsed: number) => ({
+    status: 'success',
+    windows: [
+      {
+        id: 'five-hour',
+        label: '5h',
+        usedPercent: sessionUsed,
+        resetLabel: '',
+        resetAtMs: NOW + HOUR,
+        periodHours: 5,
+      },
+      {
+        id: 'seven-day',
+        label: '7d',
+        usedPercent: weeklyUsed,
+        resetLabel: '',
+        resetAtMs: NOW + 48 * HOUR,
+        periodHours: 168,
+      },
+    ],
+  });
+  const SEEN = NOW - 60_000;
+
+  test('a fresh read with room in every window marks the cooldown stale', () => {
+    const account = buildAccount(claudeFile(), claudeQuota(0, 20), NOW);
+    expect(account.state).toBe('cooling');
+    expect(hasStaleClaudeCooldown(account, NOW, SEEN)).toBe(true);
+  });
+
+  test('a spent window, or 99.5% used, keeps the cooldown', () => {
+    expect(
+      hasStaleClaudeCooldown(buildAccount(claudeFile(), claudeQuota(0, 100), NOW), NOW, SEEN)
+    ).toBe(false);
+    expect(
+      hasStaleClaudeCooldown(buildAccount(claudeFile(), claudeQuota(99.6, 0), NOW), NOW, SEEN)
+    ).toBe(false);
+  });
+
+  test('a read from before the cooldown was first seen can never clear it', () => {
+    const account = buildAccount(claudeFile(), claudeQuota(0, 0), NOW);
+    expect(hasStaleClaudeCooldown(account, SEEN - 1, SEEN)).toBe(false);
+    expect(hasStaleClaudeCooldown(account, null, SEEN)).toBe(false);
+  });
+
+  test('only Claude accounts that are cooling and have an auth index qualify', () => {
+    const notCooling = buildAccount(
+      claudeFile({ cooldownSnapshot: undefined }),
+      claudeQuota(0, 0),
+      NOW
+    );
+    expect(hasStaleClaudeCooldown(notCooling, NOW, SEEN)).toBe(false);
+    const noIndex = buildAccount(claudeFile({ authIndex: undefined }), claudeQuota(0, 0), NOW);
+    expect(hasStaleClaudeCooldown(noIndex, NOW, SEEN)).toBe(false);
+    const codex = buildAccount(
+      codexFile('c', { cooldownSnapshot: cooling }),
+      codexQuota(0, 0),
+      NOW
+    );
+    expect(codex.state).toBe('cooling');
+    expect(hasStaleClaudeCooldown(codex, NOW, SEEN)).toBe(false);
   });
 });

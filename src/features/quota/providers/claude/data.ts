@@ -18,7 +18,7 @@ import { apiCallApi, getApiCallErrorMessage } from '@/services/api';
 import { normalizeClaudeUsageSnapshot } from '@/services/api/claudeUsage';
 import {
   CLAUDE_PROFILE_URL,
-  CLAUDE_USAGE_URL,
+  CLAUDE_USAGE_WITH_GRANTS_URL,
   CLAUDE_REQUEST_HEADERS,
   CLAUDE_USAGE_WINDOW_KEYS,
   claudePeriodHours,
@@ -33,6 +33,8 @@ import {
 } from '@/utils/quota';
 import { normalizeAuthIndex } from '@/utils/authIndex';
 import type { QuotaProviderData } from '../types';
+import { resetGrantPrimer } from './resetGrantReads';
+
 
 export type ClaudeQuotaData = {
   windows: ClaudeQuotaWindow[];
@@ -216,7 +218,7 @@ const fetchClaudeQuota = async (file: AuthFileItem, t: TFunction): Promise<Claud
     apiCallApi.request({
       authIndex,
       method: 'GET',
-      url: CLAUDE_USAGE_URL,
+      url: CLAUDE_USAGE_WITH_GRANTS_URL,
       header: { ...CLAUDE_REQUEST_HEADERS, Accept: 'application/json' },
     }),
     apiCallApi.request({
@@ -241,6 +243,7 @@ const fetchClaudeQuota = async (file: AuthFileItem, t: TFunction): Promise<Claud
   if (!payload) {
     throw new Error(t('claude_quota.empty_windows'));
   }
+  resetGrantPrimer.prime(authIndex, (payload as { cedar_ember?: unknown }).cedar_ember);
 
   const snapshot = normalizeClaudeUsageSnapshot(payload);
   if (!snapshot) {

@@ -18,7 +18,7 @@ import {
 } from '@/stores/useQuotaStore';
 import {
   CLAUDE_PROFILE_URL,
-  CLAUDE_USAGE_URL,
+  CLAUDE_USAGE_WITH_GRANTS_URL as CLAUDE_USAGE_URL,
   formatQuotaResetTime,
   getStatusFromError,
 } from '@/utils/quota';
