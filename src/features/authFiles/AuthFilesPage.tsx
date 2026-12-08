@@ -10,7 +10,6 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { IconPlus, IconUpload } from '@/components/ui/icons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StackedColumns } from '@/components/ui/StackedColumns';
 import { readCardLayout, writeCardLayout, type CardLayout } from '@/components/ui/cardLayout';
 import { copyToClipboard } from '@/utils/clipboard';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
@@ -56,9 +55,7 @@ import {
   type AuthFilesStatusFilterMode,
   type AuthFilesSortMode,
 } from '@/features/authFiles/uiState';
-import { QUOTA_ADAPTERS } from '@/features/quota/providers';
-import type { QuotaStore } from '@/features/quota/providers/types';
-import { useAuthStore, useNotificationStore, useQuotaStore, useThemeStore } from '@/stores';
+import { useAuthStore, useNotificationStore, useThemeStore } from '@/stores';
 import styles from './AuthFilesPage.module.scss';
 
 const DEFAULT_REGULAR_PAGE_SIZE = 9;
@@ -563,32 +560,12 @@ export function AuthFilesPage() {
   const isFirstRunEmpty = !loading && files.length === 0 && !error;
   const isNoResults = !loading && files.length > 0 && pageItems.length === 0;
 
-  const gridClasses = [
-    styles.grid,
-    compactMode ? styles.gridCompact : '',
-    activeQuotaFilter ? styles.gridQuota : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  // Credentials whose quota is loading, joined into one string so the selector result compares
-  // by value. Stacked prevents loading cards from shrinking, but allows growth to avoid overlap.
-  const loadingQuotaKeys = useQuotaStore((state) =>
-    Object.values(QUOTA_ADAPTERS)
-      .flatMap((adapter) =>
-        Object.entries(adapter.storeSelector(state as unknown as QuotaStore))
-          .filter(([, quota]) => quota?.status === 'loading')
-          .map(([key]) => key)
-      )
-      .join('\n')
-  );
-  const loadingQuotaSet = useMemo(() => new Set(loadingQuotaKeys.split('\n')), [loadingQuotaKeys]);
-
   const renderCard = (file: (typeof pageItems)[number], index: number) => (
     <AuthFileCard
       key={getQuotaCacheKey(file)}
       file={file}
-      compact={compactMode}
+      // Rows have no compact variant; details always show the quota block.
+      compact={false}
       selected={selectedFiles.has(file.name)}
       resolvedTheme={resolvedTheme}
       disableControls={disableControls}
@@ -679,8 +656,6 @@ export function AuthFilesPage() {
           pageSizeInput={pageSizeInput}
           onPageSizeInputChange={handlePageSizeChange}
           onPageSizeCommit={commitPageSizeInput}
-          layout={layout}
-          onLayoutChange={setLayout}
           refreshing={refreshing}
           refreshDisabled={loading || refreshing}
           onRefresh={() => void handleHeaderRefresh()}
@@ -705,9 +680,9 @@ export function AuthFilesPage() {
         )}
 
         {loading ? (
-          <div className={gridClasses} aria-hidden="true">
+          <div className={styles.listSkeleton} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={206} rounded={12} />
+              <Skeleton key={index} height={52} rounded={8} />
             ))}
           </div>
         ) : isFirstRunEmpty ? (
@@ -740,18 +715,10 @@ export function AuthFilesPage() {
             }
           />
         ) : (
-          // One container for every layout, so switching layouts never remounts the cards.
-          <StackedColumns
-            stacked={layout !== 'even'}
-            className={layout === 'even' ? gridClasses : undefined}
-            minColumnWidth={compactMode && !activeQuotaFilter ? 260 : 340}
-            gap={16}
-            items={pageItems.map((file, index) => ({
-              key: getQuotaCacheKey(file),
-              node: renderCard(file, index),
-              settled: !loadingQuotaSet.has(getQuotaCacheKey(file)),
-            }))}
-          />
+          // One list card; each account is a row that expands to its details.
+          <div className={styles.list}>
+            {pageItems.map((file, index) => renderCard(file, index))}
+          </div>
         )}
 
         {!loading && sorted.length > pageSize && (

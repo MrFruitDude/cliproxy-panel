@@ -223,6 +223,11 @@
     "routing_strategy_fill_first": "fill-first (приоритет)"
   },
   "auth_files": {
+    "row_ready": "Готов",
+    "row_disabled": "Отключён",
+    "row_cooling": "Пауза, вернётся через ~{{time}}",
+    "row_requests": "Запросов: {{total}}",
+    "row_requests_failed": "Запросов: {{total}} · с ошибкой: {{failed}}",
     "sync_catalog_button": "Синхронизировать каталог моделей",
     "sync_catalog_success": "Каталог моделей синхронизирован. Обновлены провайдеры: {{providers}}",
     "sync_catalog_unchanged": "Каталог моделей синхронизирован. Изменений нет.",

@@ -564,3 +564,183 @@
     transition: none;
   }
 }
+
+/* ---------- List row (2026-12 streamline) ----------
+   Each account is one row inside a single list card. The old card body lives in
+   .details and only renders when the row is expanded. */
+.card {
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.cardSelected {
+  box-shadow: none;
+  background: var(--bg-quinary);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 18px;
+}
+
+.rowMain {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong);
+
+  &:hover {
+    background: var(--bg-quinary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+  }
+}
+
+.rowIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bg-tertiary);
+
+  .providerIcon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowName {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-tertiary);
+
+  &[data-tone='warn'] .rowStatusText {
+    color: var(--warning-text);
+  }
+
+  &[data-tone='bad'] .rowStatusText {
+    color: var(--error-color);
+  }
+}
+
+.rowDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success-color);
+
+  [data-tone='muted'] > & {
+    background: var(--text-quaternary);
+  }
+
+  [data-tone='warn'] > & {
+    background: var(--quota-medium-color);
+  }
+
+  [data-tone='bad'] > & {
+    background: var(--error-color);
+  }
+}
+
+.rowStatusText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowProvider {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.rowRequests {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rowChevron {
+  color: var(--text-quaternary);
+  transition: transform var(--dur-hover, 200ms) var(--ease-out-strong);
+}
+
+.rowChevronOpen {
+  transform: rotate(180deg);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 18px 18px 64px;
+}
+
+@media (max-width: 640px) {
+  .rowRequests,
+  .rowProvider {
+    display: none;
+  }
+
+  .rowMain {
+    grid-template-columns: 28px minmax(0, 1fr) 16px;
+  }
+
+  .details {
+    padding-left: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowChevron,
+  .rowMain {
+    transition: none;
+  }
+}

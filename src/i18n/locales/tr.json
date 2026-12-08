@@ -223,6 +223,11 @@
     "routing_strategy_fill_first": "Fill-First (Önceliklendir)"
   },
   "auth_files": {
+    "row_ready": "Hazır",
+    "row_disabled": "Devre dışı",
+    "row_cooling": "Beklemede, ~{{time}} sonra geri döner",
+    "row_requests": "{{total}} istek",
+    "row_requests_failed": "{{total}} istek · {{failed}} başarısız",
     "sync_catalog_button": "Model kataloğunu eşitle",
     "sync_catalog_success": "Model kataloğu eşitlendi. Güncellenen sağlayıcılar: {{providers}}",
     "sync_catalog_unchanged": "Model kataloğu eşitlendi. Değişiklik yok.",
