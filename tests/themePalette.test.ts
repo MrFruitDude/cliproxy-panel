@@ -71,3 +71,24 @@ describe('theme palette', () => {
     }
   });
 });
+
+describe('status text stays readable', () => {
+  test('degraded text uses the dark warning token, not the yellow fill', async () => {
+    const obsidian = await Bun.file('src/styles/obsidian.css').text();
+    expect(obsidian).toContain('--color-status-degraded-text: var(--warning-text);');
+    const overview = await Bun.file('src/features/overview/OverviewPage.tsx').text();
+    expect(overview).not.toMatch(/['"\s]text-status-degraded['"\s]/);
+  });
+
+  test('rate text never uses the light quota fill as ink', async () => {
+    for (const path of [
+      'src/features/authFiles/components/AuthFileCard.module.scss',
+      'src/features/providers/components/providerStatusBar.module.scss',
+      'src/features/plugins/components/PluginInstallGateModal.module.scss',
+    ]) {
+      const css = await Bun.file(path).text();
+      expect(css).not.toMatch(/(?:^|[\s;{])color:\s*var\(--quota-medium-color/m);
+      expect(css).not.toMatch(/(?:^|[\s;{])color:\s*var\(--viz-success/m);
+    }
+  });
+});

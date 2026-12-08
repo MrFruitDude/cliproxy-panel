@@ -33,7 +33,7 @@
 
   &::before {
     content: '▍';
-    color: var(--viz-success);
+    color: var(--success-color);
     font-size: 13px;
     line-height: 1;
     align-self: center;
@@ -68,7 +68,7 @@
 }
 
 .metaAdded {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 @media (prefers-reduced-motion: reduce) {

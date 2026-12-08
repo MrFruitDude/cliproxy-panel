@@ -799,7 +799,7 @@
 .connectivityHintSuccess {
   font-size: 12px;
   font-weight: 550;
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .statusIcon {
@@ -815,7 +815,7 @@
 }
 
 .statusIconSuccess {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .statusIconError {

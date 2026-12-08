@@ -54,7 +54,7 @@
 }
 
 .statePillOn {
-  color: var(--viz-success);
+  color: var(--success-color);
   background: color-mix(in srgb, var(--viz-success) 10%, transparent);
   border-color: color-mix(in srgb, var(--viz-success) 28%, transparent);
 }
@@ -105,7 +105,7 @@
 }
 
 .countOk {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .countFail {

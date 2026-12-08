@@ -46,11 +46,11 @@
 }
 
 .statusRateHigh {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .statusRateMedium {
-  color: var(--quota-medium-color);
+  color: var(--warning-text);
 }
 
 .statusRateLow {
@@ -103,7 +103,7 @@
 }
 
 .tooltipSuccess {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 .tooltipFailure {

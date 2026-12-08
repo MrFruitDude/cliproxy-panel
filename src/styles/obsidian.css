@@ -50,6 +50,8 @@
 
   --color-status-up: var(--obsidian-status-up);
   --color-status-degraded: var(--obsidian-status-degraded);
+  /* Text in the degraded tone: the fill yellow is too light for words on white. */
+  --color-status-degraded-text: var(--warning-text);
   --color-status-down: var(--obsidian-status-down);
   --color-status-empty: var(--obsidian-status-empty);
 

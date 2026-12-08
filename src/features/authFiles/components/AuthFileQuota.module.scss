@@ -88,9 +88,10 @@ button.quotaMessageAction {
 
 .quotaRowHeader {
   display: flex;
+  flex-wrap: wrap; // Inter runs wider than the old face: wrap the reset time rather than clip the label
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 2px 8px;
 }
 
 .quotaModel {

@@ -580,7 +580,7 @@ function StateLine({
     <span
       className={cn(
         'text-[12.5px] leading-4',
-        urgent ? 'text-status-down' : warn ? 'text-status-degraded' : 'text-muted-foreground'
+        urgent ? 'text-status-down' : warn ? 'text-status-degraded-text' : 'text-muted-foreground'
       )}
       title={account.message ?? undefined}
     >

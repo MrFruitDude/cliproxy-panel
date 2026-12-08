@@ -341,7 +341,7 @@ $label-x: $tier-pad + 1px + $index-size + 10px; // where tier names begin
   }
 
   .tierState {
-    color: var(--viz-success);
+    color: var(--success-color);
     font-weight: 600;
   }
 }

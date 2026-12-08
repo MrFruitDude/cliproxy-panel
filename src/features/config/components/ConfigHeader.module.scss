@@ -42,7 +42,7 @@
   /* 终端游标：全站页头 meta 行的结构记号 */
   &::before {
     content: '▍';
-    color: var(--viz-success);
+    color: var(--success-color);
     font-size: 13px;
     line-height: 1;
     align-self: center;
@@ -68,7 +68,7 @@
 }
 
 .metaOk {
-  color: var(--viz-success);
+  color: var(--success-color);
 }
 
 /* ---------- 动作区 ---------- */
