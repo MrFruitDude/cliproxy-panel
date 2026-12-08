@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { CONFIG_TAB_ICONS, SECTION_INDEX_LABELS } from '../../constants';
 import type { ConfigSectionProps } from '../../types';
 import { SectionCard } from '../SectionCard';
 import { SettingList, TextSetting, ToggleSetting } from '../fields/FieldPrimitives';
 import { getValidationMessage } from '../blocks/shared';
 
-const Icon = CONFIG_TAB_ICONS.streaming;
 
 /**
  * 04 流式传输：keepalive 与 bootstrap 重试；nonstream-keepalive-interval 是顶层 YAML 键。
@@ -33,8 +31,6 @@ export function SectionStreaming({
 
   return (
     <SectionCard
-      indexLabel={SECTION_INDEX_LABELS.streaming}
-      icon={<Icon size={16} />}
       title={t('config_management.visual.sections.streaming.title')}
       animateIn={animateIn}
     >

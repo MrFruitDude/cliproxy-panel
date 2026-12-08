@@ -64,7 +64,7 @@ export function ProviderPicker({ groups, variant = 'sheet', onPick }: ProviderPi
 
   const featuredCard = (brand: ProviderBrand, body: ReactNode, href: string | undefined) => (
     <li key={brand} className={styles.feature}>
-      <BrandLogo brand={brand} size={40} />
+      <BrandLogo brand={brand} size={32} />
       <div className={styles.featureMain}>
         <div className={styles.featureTitleLine}>
           <h4 className={styles.featureTitle}>{name(brand)}</h4>
@@ -89,7 +89,7 @@ export function ProviderPicker({ groups, variant = 'sheet', onPick }: ProviderPi
   const tile = (brand: ProviderBrand) => (
     <li key={brand}>
       <button type="button" className={styles.tile} onClick={() => onPick(brand)}>
-        <BrandLogo brand={brand} size={28} />
+        <BrandLogo brand={brand} size={24} />
         <span className={styles.tileName}>{name(brand)}</span>
         {connected(brand)}
         <IconChevronLeft size={14} className={styles.tileChevron} aria-hidden="true" />

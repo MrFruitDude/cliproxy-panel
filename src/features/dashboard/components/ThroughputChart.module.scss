@@ -27,7 +27,7 @@
 }
 
 .legendValue {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -191,7 +191,7 @@
   transform: translateX(-50%);
   margin-bottom: 6px;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -252,7 +252,7 @@
 }
 
 .tooltipTime {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -320,7 +320,7 @@
 
   thead th {
     color: var(--text-tertiary);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
   }
 
@@ -337,24 +337,21 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
-  padding: $spacing-xl;
-  border-radius: $radius-lg;
-  border: 1px dashed var(--border-primary);
-  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
+  padding: 32px $spacing-md;
   text-align: center;
 }
 
 .placeholderTitle {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .placeholderHint {
   margin: 0;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 @keyframes barGrow {

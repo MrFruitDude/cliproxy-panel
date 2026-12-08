@@ -1,33 +1,42 @@
 /* ============================================================
- * OAuth 页壳层：纯布局，视觉细节都在各组件的 colocated 模块里。
+ * Add-account page shell: layout only; visual detail lives in each component's module.
  * ============================================================ */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 40px;
   width: 100%;
+  min-width: 0;
+}
+
+/* Login proxy + sponsor card + provider grid read as one block */
+.providers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 16px;
 }
 
+/* Section heading: 16/24, 600, sentence case */
 .sectionLabel {
   margin: 0;
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--text-secondary);
+  line-height: 24px;
+  color: var(--text-primary);
 }
 
-/* 磁贴网格：一屏看全所有提供商（窄屏自动单列）；280 让常见宽度下 6 家排成 3+3 */
+/* Provider grid: every provider on one screen (single column when narrow) */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 10px;
+  gap: 12px;
 }

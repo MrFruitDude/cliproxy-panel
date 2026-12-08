@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
 import { IconExternalLink, IconPencil, IconPlus } from '@/components/ui/icons';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import { connectionCardSummary } from '../connectionCardSummary';
@@ -118,14 +119,17 @@ export function BrandPanel({
   const filtersActive = controls.filter.trim() !== '' || controls.selectedModels.size > 0;
 
   const registrationLink = registrationUrl ? (
-    <a className={styles.linkPill} href={registrationUrl} target="_blank" rel="noreferrer">
+    <a className={styles.link} href={registrationUrl} target="_blank" rel="noreferrer">
       <span>{registrationLabel}</span>
       <IconExternalLink size={13} aria-hidden="true" />
     </a>
   ) : null;
+  const createLabel = nativeSections
+    ? t('providersPage.connections.create')
+    : t('providersPage.actions.newFor', { provider: providerName });
 
-  const grid = (items: ProviderResource[]) => (
-    <div className={styles.grid}>
+  const list = (items: ProviderResource[]) => (
+    <div className={styles.list}>
       {items.map((resource, index) => (
         <ResourceCard
           key={resource.id}
@@ -149,16 +153,6 @@ export function BrandPanel({
 
   return (
     <section id={id} role="tabpanel" aria-labelledby={labelledBy} className={styles.panel}>
-      {registrationUrl ? (
-        <div className={`${styles.note} ${group.id === 'kimi' ? styles.noteKimi : ''}`}>
-          <BrandLogo brand={group.id} size={28} />
-          <div className={styles.noteText}>
-            <span className={styles.noteTitle}>{providerName}</span>
-          </div>
-          {registrationLink}
-        </div>
-      ) : null}
-
       {hasResources ? (
         <div className={styles.toolbarRow}>
           <ResourceToolbar
@@ -174,55 +168,58 @@ export function BrandPanel({
             selectedModels={controls.selectedModels}
             onSelectedModelsChange={controls.onSelectedModelsChange}
           />
-          <button
-            type="button"
-            className={styles.ghostPill}
-            onClick={onCreate}
-            disabled={disableMutations}
-          >
-            {editBundle ? <IconPencil size={14} /> : <IconPlus size={14} />}
-            {editBundle
-              ? t('providersPage.actions.edit')
-              : nativeSections
-                ? t('providersPage.connections.create')
-                : t('providersPage.actions.newFor', { provider: providerName })}
-          </button>
+          <div className={styles.toolbarActions}>
+            {registrationLink}
+            <Button
+              variant="secondary"
+              size="sm"
+              className={styles.iconLabel}
+              onClick={onCreate}
+              disabled={disableMutations}
+            >
+              {editBundle ? (
+                <IconPencil size={14} aria-hidden="true" />
+              ) : (
+                <IconPlus size={14} aria-hidden="true" />
+              )}
+              {editBundle ? t('providersPage.actions.edit') : createLabel}
+            </Button>
+          </div>
         </div>
       ) : null}
 
       {!hasResources ? (
         <div className={styles.empty}>
-          <BrandLogo brand={group.id} size={44} className={styles.emptyLogo} />
+          <BrandLogo brand={group.id} size={32} />
           <h2 className={styles.emptyTitle}>
             {t('providersPage.table.emptyBrand', { provider: providerName })}
           </h2>
           <div className={styles.emptyActions}>
-            <button
-              type="button"
-              className={styles.primaryPill}
+            <Button
+              variant="secondary"
+              className={styles.iconLabel}
               onClick={onCreate}
               disabled={disableMutations}
             >
-              <IconPlus size={15} />
-              {nativeSections
-                ? t('providersPage.connections.create')
-                : t('providersPage.actions.newFor', { provider: providerName })}
-            </button>
+              <IconPlus size={14} aria-hidden="true" />
+              {createLabel}
+            </Button>
+            {registrationLink}
           </div>
         </div>
       ) : (nativeSections?.length ?? resources.length) === 0 ? (
-        <div className={`${styles.empty} ${styles.emptyCompact}`}>
+        <div className={styles.empty}>
           <h2 className={styles.emptyTitle}>{t('providersPage.table.noMatch')}</h2>
           {filtersActive ? (
             <div className={styles.emptyActions}>
-              <button type="button" className={styles.ghostPill} onClick={controls.onClearFilters}>
+              <Button variant="ghost" size="sm" onClick={controls.onClearFilters}>
                 {t('providersPage.toolbar.clearFilters')}
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
       ) : nativeSections ? (
-        <div className={styles.grid}>
+        <div className={styles.list}>
           {nativeSections.map((section) => (
             <ConnectionCard
               key={`${group.id}:${section.source.groupIndex}`}
@@ -242,7 +239,7 @@ export function BrandPanel({
           ))}
         </div>
       ) : (
-        grid(resources)
+        list(resources)
       )}
     </section>
   );

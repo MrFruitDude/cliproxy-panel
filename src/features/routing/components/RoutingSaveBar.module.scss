@@ -3,7 +3,8 @@
 /*
  * Floating save bar, portalled to the body. RoutingSaveBar.tsx sets the dock's left/width to
  * the policy column (or centres it over the layout once the panel stacks). Visuals follow the
- * config page's FloatingSaveBar: glass surface, mono status, quiet discard, ink save pill.
+ * taste: a white floating card, the change count in the body font, a quiet discard and the
+ * page's one primary save button.
  */
 
 .dock {
@@ -26,12 +27,9 @@
   gap: 8px 12px;
   min-width: 0;
   padding: 10px 10px 10px 16px;
-  border-radius: 16px;
-  --glass-blur: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-backdrop-filter);
-  box-shadow: var(--shadow-lg);
+  border-radius: 12px;
+  background: var(--floating-surface);
+  box-shadow: var(--floating-shadow);
 
   &[data-leaving] {
     pointer-events: none;
@@ -40,11 +38,11 @@
 
 .status {
   min-width: 0;
-  font-family: $font-mono;
-  font-size: 12px;
-  font-weight: 650;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--amber-text);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -59,20 +57,21 @@
 .savePill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  height: 36px;
   border: 0;
-  border-radius: $radius-full;
-  padding: 9px 16px;
+  border-radius: 8px;
+  padding: 0 14px;
   background: var(--primary-solid);
+  box-shadow: var(--cta-shadow);
   color: var(--primary-contrast);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
   transition:
     transform var(--dur-press) var(--ease-out-strong),
-    background-color var(--dur-hover) var(--ease-out-strong),
-    box-shadow var(--dur-hover) var(--ease-out-strong);
+    background-color var(--dur-hover) var(--ease-out-strong);
 
   &:disabled {
     cursor: not-allowed;
@@ -92,17 +91,19 @@
 .ghostAction {
   display: inline-flex;
   align-items: center;
+  height: 36px;
   border: 0;
-  border-radius: $radius-full;
-  padding: 9px 12px;
+  border-radius: 8px;
+  padding: 0 12px;
   background: none;
   color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   cursor: pointer;
   transition:
     color var(--dur-hover) var(--ease-out-strong),
+    background-color var(--dur-hover) var(--ease-out-strong),
     transform var(--dur-press) var(--ease-out-strong);
 
   &:disabled {
@@ -123,11 +124,11 @@
 @media (hover: hover) and (pointer: fine) {
   .savePill:hover:not(:disabled) {
     background: var(--primary-solid-hover);
-    box-shadow: 0 12px 26px color-mix(in srgb, var(--primary-solid) 22%, transparent);
   }
 
   .ghostAction:hover:not(:disabled) {
     color: var(--text-primary);
+    background: var(--bg-tertiary);
   }
 }
 

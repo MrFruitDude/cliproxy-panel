@@ -150,7 +150,7 @@ function ScopedApiKeysCardEditor({
     <div className={styles.apiKeys}>
       <div className={styles.apiKeysHeader}>
         <span className={styles.apiKeysTitle}>{t('config_management.visual.api_keys.label')}</span>
-        <Button size="sm" onClick={openAddModal} disabled={disabled}>
+        <Button variant="secondary" size="sm" onClick={openAddModal} disabled={disabled}>
           {t('config_management.visual.api_keys.add')}
         </Button>
       </div>

@@ -70,8 +70,8 @@
 
 .blockLabel {
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -97,9 +97,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-secondary) 64%, transparent);
+  border-radius: 8px;
+  background: var(--bg-secondary);
 }
 
 .ruleCardHeader {
@@ -112,8 +111,8 @@
 
 .ruleCardTitle {
   color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -152,8 +151,8 @@
 .apiKeysTitle {
   min-width: 0;
   color: var(--text-primary);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -194,8 +193,8 @@
 .apiKeyName {
   overflow: hidden;
   color: var(--text-primary);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -335,9 +334,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-secondary) 42%, transparent);
+  border-radius: 8px;
+  background: var(--bg-secondary);
 }
 
 .storeAuthRuleHeader {
@@ -352,7 +350,7 @@
     overflow: hidden;
     color: var(--text-primary);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -376,8 +374,8 @@
 
   > span {
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 500;
   }
 }
 
@@ -391,8 +389,8 @@
 .storeAuthApplyToLabel {
   min-width: 0;
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -408,8 +406,8 @@
   gap: 7px;
   min-height: 28px;
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
 
   input {

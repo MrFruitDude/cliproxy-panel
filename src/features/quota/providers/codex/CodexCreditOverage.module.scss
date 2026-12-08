@@ -6,12 +6,12 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border-radius: $radius-full;
-  background: color-mix(in srgb, var(--text-secondary) 10%, transparent);
-  font-size: 11.5px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   white-space: nowrap;
 
   // Unknown is the honest default and stays quieter than any confirmed state.
@@ -23,33 +23,32 @@
   }
 
   // Allowed means the account may spend credits; unconfirmed needs another look.
+  // Status colour on the text only, on the neutral fill.
   &[data-state='allowed'],
   &[data-state='unconfirmed'] {
-    background: var(--warning-bg);
-    color: color-mix(in srgb, var(--warning-text) 70%, var(--text-primary));
+    color: var(--warning-text);
   }
 }
 
 .confirmedAt {
-  font-family: $font-mono;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
-/* Same quiet outline-pill family as the card footer actions, one size down. */
+/* Same quiet text-button family as the card footer actions. */
 .manage {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-full;
+  border: 0;
+  border-radius: 6px;
   background: none;
-  padding: 2px 9px;
-  font-size: 11.5px;
-  font-weight: 600;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -76,8 +75,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .manage:hover:not(:disabled) {
-    border-color: var(--border-hover);
-    background: color-mix(in srgb, var(--bg-tertiary) 55%, transparent);
+    background: var(--bg-tertiary);
     color: var(--text-primary);
   }
 }

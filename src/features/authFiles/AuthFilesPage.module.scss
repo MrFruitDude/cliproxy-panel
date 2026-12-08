@@ -1,13 +1,13 @@
 @use '../../styles/mixins' as *;
 
 /* ============================================================
- * 认证文件页壳层：纯布局，视觉细节都在各组件的 colocated 模块里。
+ * Accounts page shell: layout only; visual detail lives in each component's module.
  * ============================================================ */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 40px;
   width: 100%;
   min-width: 0;
   /* 底部为悬浮批量条留出实时高度 */
@@ -16,23 +16,36 @@
   );
 }
 
-/* ---------- 工作区（tabs + 工具栏 + 网格 + 分页） ---------- */
+/* PageHeader action buttons: Button wraps icon + label in one span. */
+.header :global(.btn > span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header :global(.btn svg) {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ---------- Workbench (tabs + toolbar + grid + pagination) ---------- */
 
 .workbench {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
 .errorBanner {
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 20px;
   color: var(--danger-color);
-  background: var(--bg-error-light);
-  border: 1px solid var(--warning-border);
-  border-radius: 10px;
-  padding: 9px 12px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+  padding: 10px 16px;
   overflow-wrap: anywhere;
 }
 
@@ -75,16 +88,15 @@
 }
 
 .pageInfo {
-  font-family: $font-mono;
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 @include mobile {
   .page {
-    gap: 16px;
+    gap: 32px;
   }
 }

@@ -8,7 +8,9 @@ $lane-width: 210px;
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 16px;
+  /* 40px from the card grid: the workbench supplies 16px. */
+  margin-top: 24px;
 }
 
 .head {
@@ -26,15 +28,16 @@ $lane-width: 210px;
 
 .title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 650;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .range {
   margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--text-quaternary);
+  font-size: 13px;
+  color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -50,19 +53,21 @@ $lane-width: 210px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
+  border: 0;
+  border-radius: 8px;
 
   button {
+    min-height: 28px;
     padding: 4px 12px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--text-secondary);
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    border: 0;
+    border-radius: 6px;
     cursor: pointer;
     transition: all $transition-fast;
 
@@ -76,17 +81,17 @@ $lane-width: 210px;
     }
 
     &[aria-pressed='true'] {
-      background: var(--floating-surface, var(--bg-primary));
-      border-color: var(--border-hover);
+      background: var(--bg-primary);
+      box-shadow: var(--shadow);
       color: var(--text-primary);
     }
   }
 }
 
 .chart {
-  border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: 12px;
   background: var(--bg-primary);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -112,10 +117,9 @@ $lane-width: 210px;
 
 .axisLabel {
   padding: 8px 12px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-quaternary);
   display: flex;
   align-items: flex-end;

@@ -13,7 +13,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: 12px;
   background: var(--bg-primary);
 }
 
@@ -22,7 +22,7 @@
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 // ─── Error ──────────────────────────────────────────────
@@ -34,9 +34,9 @@
   justify-content: space-between;
   gap: $spacing-md;
   padding: 12px $spacing-md;
-  border: 1px solid var(--destructive-30);
-  border-radius: $radius-md;
-  background: var(--bg-error-light);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
   color: var(--danger-color);
   font-size: 14px;
   line-height: 1.5;
@@ -61,9 +61,7 @@
 .note,
 .sourceErrors {
   min-width: 0;
-  padding: 12px $spacing-md;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  padding: 0;
   font-size: 13px;
   line-height: 1.55;
 }

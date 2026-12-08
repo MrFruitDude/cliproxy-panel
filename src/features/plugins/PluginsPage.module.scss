@@ -1,8 +1,8 @@
 @use '../../styles/mixins' as *;
 
 /* ============================================================
- * 插件页壳层：标题 / 一行摘要与页级提示 / 视图切换 + 搜索 / 视图面板。
- * 行、列表、抽屉与对话框的视觉在 components/ 下各自的模块里。
+ * Plugins page shell: PageHeader, quiet notices, one toolbar row, view panels.
+ * Rows, lists, sheets and dialogs are styled in components/.
  * ============================================================ */
 
 .page {
@@ -10,138 +10,55 @@
   width: 100%;
   min-width: 0;
   flex-direction: column;
-  gap: 20px;
-
-  @include mobile {
-    gap: $spacing-md;
-  }
+  gap: 40px;
 }
 
-// ─── Header ─────────────────────────────────────────────
-// Title only: the app's floating action bar owns the top-right corner, and the summary line
-// below carries the page's live state.
-
-.header {
+.content {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 16px;
 }
 
-.title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
+// ─── Notices ────────────────────────────────────────────
 
-// ─── Summary line ───────────────────────────────────────
-
-.summary {
+.notices {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
-  margin-top: -6px;
+  gap: 8px;
 }
 
-.summaryLine,
 .notice {
   display: flex;
   min-width: 0;
   margin: 0;
-  align-items: center;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.summaryLine {
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.summaryItem {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.summaryDot {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--text-quaternary);
-  transition: background-color var(--dur-hover) ease;
-}
-
-.summaryDotOn {
-  background: var(--success-color);
-}
-
-.summarySep {
-  color: var(--text-quaternary);
-  user-select: none;
-}
-
-.summaryPath {
-  display: block;
-  max-width: min(420px, 100%);
-  overflow: hidden;
-  color: var(--text-tertiary);
-  font-family: $font-mono;
-  font-size: 12px;
-  text-overflow: ellipsis;
-}
-
-.notice {
   align-items: flex-start;
-  gap: 7px;
+  gap: 8px;
   color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 20px;
 
   svg {
     flex-shrink: 0;
     margin-top: 3px;
-    color: var(--amber-color);
+    color: var(--amber-text);
   }
 }
 
 // ─── Toolbar ────────────────────────────────────────────
+// One row: search on the left, view switches on the right.
 
 .toolbar {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: $spacing-md;
+  justify-content: space-between;
+  gap: 12px;
 
   @include mobile {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-  }
-}
-
-// Sits left of the search box, so the search box does not move when the switch appears.
-.layoutSwitch {
-  margin-left: auto;
-
-  + .search {
-    margin-left: 0;
-  }
-
-  // One column on narrow screens either way; the choice only matters with room for a grid.
-  @include mobile {
-    display: none;
-
-    + .search {
-      margin-left: 0;
-    }
   }
 }
 
@@ -149,7 +66,6 @@
   width: 100%;
   max-width: 360px;
   min-width: 0;
-  margin-left: auto;
 
   :global(.form-group) {
     margin: 0;
@@ -166,7 +82,34 @@
 
   @include mobile {
     max-width: none;
-    margin-left: 0;
+  }
+}
+
+.switches {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+
+  @include mobile {
+    justify-content: space-between;
+  }
+}
+
+// Neutral segmented style, same as the view switch: 8px radius, white active segment.
+.layoutSwitch {
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+
+  button {
+    height: 32px;
+    border-radius: 6px;
+  }
+
+  // One column on narrow screens either way; the choice only matters with room for a grid.
+  @include mobile {
+    display: none;
   }
 }
 
@@ -176,9 +119,29 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 16px;
 
   &[hidden] {
     display: none;
+  }
+}
+
+.dirLine {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  line-height: 20px;
+
+  code {
+    min-width: 0;
+    overflow: hidden;
+    font-family: $font-mono;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

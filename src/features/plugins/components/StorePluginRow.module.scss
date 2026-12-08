@@ -48,7 +48,7 @@
   border-radius: $radius-sm;
   color: var(--text-tertiary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   transition: color var(--dur-hover) ease;
 
@@ -114,11 +114,11 @@ $meta-separator: 15px;
 }
 
 .tagItem {
-  padding: 0 6px;
-  border-radius: $radius-sm;
+  padding: 0 8px;
+  border-radius: 6px;
   background: var(--bg-tertiary);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 18px;
 }
@@ -138,15 +138,15 @@ $meta-separator: 15px;
 .installedState {
   display: inline-flex;
   min-width: 80px;
-  height: 28px;
+  height: 32px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 5px;
   margin-left: 10px;
-  color: var(--text-tertiary);
-  font-size: 12.5px;
-  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 
   svg {
@@ -182,9 +182,10 @@ $meta-separator: 15px;
   grid-template-columns: 40px minmax(0, 1fr);
   grid-template-rows: auto auto auto 1fr;
   gap: 0 12px;
-  padding: $spacing-md;
+  padding: 16px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: 12px;
+  background: var(--bg-primary);
 
   .text {
     display: contents;

@@ -1,73 +1,90 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconRefreshCw } from '@/components/ui/icons';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
 import type { HeaderMetaSegment } from '../uiState';
 import styles from './ConfigHeader.module.scss';
 
 export type ConfigHeaderProps = {
-  /** ▍mono meta 行的段落序列（uiState.buildHeaderMeta 的产物）。 */
+  /** 描述行的段落序列（uiState.buildHeaderMeta 的产物），以 " · " 连接的正文。 */
   meta: HeaderMetaSegment[];
+  /** 精确保存需要恢复时的提示文案；非空时跟在描述后面。 */
+  recoveryText?: string;
+  dirty: boolean;
+  saving: boolean;
+  saveDisabled: boolean;
+  discardDisabled: boolean;
   reloadDisabled: boolean;
-  reloading: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
   onReload: () => void;
-  /** 移动端上移到头部动作行的 ModeSwitch 槽位（桌面端为 null，ModeSwitch 在 tabs 行右端）。 */
-  extraActions?: ReactNode;
 };
 
 /**
- * 配置面板头部：标题领衔 + ▍mono 遥测 meta 行 + 重载 ghost。
- * 保存动作不在头部常驻 —— 由 FloatingSaveBar 在 dirty 时承载。
+ * 配置面板头部：共享 PageHeader。Save 是唯一主按钮；Discard 仅在有改动时出现；Reload 是安静的次按钮。
+ * 状态文字（带语气色）放在描述行里。
  */
 export function ConfigHeader({
   meta,
+  recoveryText,
+  dirty,
+  saving,
+  saveDisabled,
+  discardDisabled,
   reloadDisabled,
-  reloading,
+  onSave,
+  onDiscard,
   onReload,
-  extraActions,
 }: ConfigHeaderProps) {
   const { t } = useTranslation();
-  const toneClass: Record<HeaderMetaSegment['tone'], string> = {
-    muted: styles.metaMuted,
-    warning: styles.metaWarning,
-    error: styles.metaError,
-    ok: styles.metaOk,
+  const toneClass: Partial<Record<HeaderMetaSegment['tone'], string>> = {
+    warning: styles.toneWarning,
+    error: styles.toneError,
+    ok: styles.toneOk,
   };
 
+  const description = (
+    <span aria-live="polite">
+      {meta.map((segment, index) => {
+        const text =
+          segment.count !== undefined
+            ? t(segment.labelKey, { count: segment.count })
+            : t(segment.labelKey);
+        return (
+          <Fragment key={segment.key}>
+            {index > 0 ? ' · ' : null}
+            <span className={toneClass[segment.tone]}>{text}</span>
+          </Fragment>
+        );
+      })}
+      {recoveryText ? (
+        <>
+          {' · '}
+          <span className={styles.toneError}>{recoveryText}</span>
+        </>
+      ) : null}
+    </span>
+  );
+
   return (
-    <header className={styles.header}>
-      <div className={styles.copy}>
-        <h1 className={styles.title} data-reveal>
-          {t('config_management.title')}
-        </h1>
-        <p className={styles.meta} data-reveal>
-          {meta.map((segment, index) => (
-            <Fragment key={segment.key}>
-              {index > 0 ? (
-                <span className={styles.metaDot} aria-hidden="true">
-                  ·
-                </span>
-              ) : null}
-              <span className={toneClass[segment.tone]}>
-                {segment.count !== undefined
-                  ? t(segment.labelKey, { count: segment.count })
-                  : t(segment.labelKey)}
-              </span>
-            </Fragment>
-          ))}
-        </p>
-      </div>
-      <div className={styles.actions} data-reveal>
-        {extraActions}
-        <button
-          type="button"
-          className={styles.ghostAction}
-          onClick={onReload}
-          disabled={reloadDisabled}
-        >
-          <IconRefreshCw size={14} className={reloading ? styles.spinning : undefined} />
-          {t('config_management.reload')}
-        </button>
-      </div>
-    </header>
+    <PageHeader
+      title={t('config_management.title')}
+      description={description}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onReload} disabled={reloadDisabled}>
+            {t('config_management.reload')}
+          </Button>
+          {dirty ? (
+            <Button variant="secondary" onClick={onDiscard} disabled={discardDisabled}>
+              {t('config_management.actions.discard')}
+            </Button>
+          ) : null}
+          <Button variant="primary" onClick={onSave} disabled={saveDisabled} loading={saving}>
+            {t('config_management.actions.save')}
+          </Button>
+        </>
+      }
+    />
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/Input';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { IconAlertTriangle, IconSearch } from '@/components/ui/icons';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useAuthStore } from '@/stores';
@@ -166,50 +167,26 @@ export function PluginsPage() {
   });
 
   const pluginsEnabled = data?.pluginsEnabled ?? store.data?.pluginsEnabled ?? true;
-  const effectiveCount = data?.plugins.filter((plugin) => plugin.effectiveEnabled).length ?? 0;
   const pluginsDir = data?.pluginsDir || 'plugins';
+
+  const summaryParts: string[] = [];
+  if (data) {
+    summaryParts.push(t('plugin_management.summary_installed', { total: data.plugins.length }));
+    if (updatesByID.size > 0) {
+      summaryParts.push(t('plugin_management.summary_updates', { updates: updatesByID.size }));
+    }
+  }
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('plugin_management.title')}</h1>
-      </header>
+      <PageHeader
+        title={t('plugin_management.title')}
+        description={summaryParts.length > 0 ? summaryParts.join(' · ') : undefined}
+      />
 
-      {data || !pluginsEnabled || restartNames.length > 0 ? (
-        <div className={styles.summary}>
-          {data ? (
-            <p className={styles.summaryLine}>
-              <span className={styles.summaryItem}>
-                <span
-                  className={`${styles.summaryDot} ${
-                    data.pluginsEnabled ? styles.summaryDotOn : ''
-                  }`}
-                  aria-hidden="true"
-                />
-                {data.pluginsEnabled
-                  ? t('plugin_management.global_on')
-                  : t('plugin_management.global_off')}
-              </span>
-              <span className={styles.summarySep} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.summaryItem}>
-                {t('plugin_management.summary_effective', {
-                  effective: effectiveCount,
-                  total: data.plugins.length,
-                })}
-              </span>
-              <span className={styles.summarySep} aria-hidden="true">
-                ·
-              </span>
-              <span
-                className={`${styles.summaryItem} ${styles.summaryPath}`}
-                title={`${t('plugin_management.plugins_dir')}: ${pluginsDir}`}
-              >
-                {pluginsDir}
-              </span>
-            </p>
-          ) : null}
+      <div className={styles.content}>
+      {!pluginsEnabled || restartNames.length > 0 ? (
+        <div className={styles.notices}>
           {!pluginsEnabled ? (
             <p className={styles.notice}>
               <IconAlertTriangle size={14} />
@@ -228,22 +205,6 @@ export function PluginsPage() {
       ) : null}
 
       <div className={styles.toolbar}>
-        <PluginViewSwitch
-          view={view}
-          counts={{
-            installed: data ? data.plugins.length : null,
-            store: store.data ? store.data.plugins.length : null,
-          }}
-          updatesAvailable={updatesByID.size > 0}
-          onChange={setView}
-        />
-        {view === 'store' ? (
-          <StoreLayoutSwitch
-            value={storeLayout}
-            onChange={handleStoreLayoutChange}
-            className={styles.layoutSwitch}
-          />
-        ) : null}
         <div className={styles.search}>
           <Input
             type="search"
@@ -252,6 +213,24 @@ export function PluginsPage() {
             placeholder={t('plugin_management.search_placeholder')}
             aria-label={t('plugin_management.search_label')}
             rightElement={<IconSearch size={16} />}
+          />
+        </div>
+        <div className={styles.switches}>
+          {view === 'store' ? (
+            <StoreLayoutSwitch
+              value={storeLayout}
+              onChange={handleStoreLayoutChange}
+              className={styles.layoutSwitch}
+            />
+          ) : null}
+          <PluginViewSwitch
+            view={view}
+            counts={{
+              installed: data ? data.plugins.length : null,
+              store: store.data ? store.data.plugins.length : null,
+            }}
+            updatesAvailable={updatesByID.size > 0}
+            onChange={setView}
           />
         </div>
       </div>
@@ -286,6 +265,12 @@ export function PluginsPage() {
           onClearSearch={() => setFilter('')}
           onBrowseStore={() => setView('store')}
         />
+        {data ? (
+          <p className={styles.dirLine}>
+            <span>{t('plugin_management.plugins_dir')}</span>
+            <code title={pluginsDir}>{pluginsDir}</code>
+          </p>
+        ) : null}
       </section>
 
       {storeVisited ? (
@@ -314,6 +299,7 @@ export function PluginsPage() {
           />
         </section>
       ) : null}
+      </div>
 
       <PluginConfigSheet
         plugin={installed.editingPlugin}
