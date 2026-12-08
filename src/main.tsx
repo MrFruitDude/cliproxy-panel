@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/geist-mono';
+import '@/styles/fonts.css';
 import '@/styles/global.scss';
 import '@/styles/obsidian.css';
 import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
